@@ -263,15 +263,15 @@ void CConfigWindow::LoadLanguages()
     char szClient[MAX_PATH];
     memset(szClient, 0, sizeof(szClient));
     if (g_byContentID == 1)
-        strcpy(szClient, "Silkroad_TestIn");
+        strcpy_s(szClient, sizeof(szClient), "Silkroad_TestIn");
     else if (g_byContentID == 6)
-        strcpy(szClient, "Silkroad_TestExt");
+        strcpy_s(szClient, sizeof(szClient), "Silkroad_TestExt");
     else
-        strcpy(szClient, "Silkroad");
+        strcpy_s(szClient, sizeof(szClient), "Silkroad");
 
     char szPath[MAX_PATH];
-    _makepath(szPath, NULL, "server_dep", szClient, NULL);
-    _makepath(szPath, NULL, szPath, "TextData\\manylanguage", "txt");
+    _makepath_s(szPath, sizeof(szPath), NULL, "server_dep", szClient, NULL);
+    _makepath_s(szPath, sizeof(szPath), NULL, szPath, "TextData\\manylanguage", "txt");
 
     IFileManager* pMedia = theApp.m_pMediaPk2;
     HANDLE hPackFile = NULL;

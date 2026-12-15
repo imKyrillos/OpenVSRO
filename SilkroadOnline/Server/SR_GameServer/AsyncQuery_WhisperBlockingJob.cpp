@@ -1,4 +1,18 @@
 #include "SR_GameServer/AsyncQuery.h"
+static std::string EscapeSqlQuotesLocal(const char* psz)
+{
+    std::string strOut;
+    if (!psz)
+        return strOut;
+    for (const char* p = psz; *p; ++p)
+    {
+        if (*p == '\'')
+            strOut += '\'';
+        strOut += *p;
+    }
+    return strOut;
+}
+
 
 #include "SR_GameServer/AsyncQuery_CharDataLoader.h"
 
@@ -71,7 +85,7 @@ BOOL AQ_WhisperBlockingJob::Init(int nKind, const char* pszName, CGObjPC* pPC)
         return FALSE;
     }
     if (StringCchPrintfA(szSql, sizeof(szSql), "{?=CALL %s (%d, '%s')}", szProc, dwCharID,
-                         pszName))
+                         EscapeSqlQuotesLocal(pszName).c_str()))
     {
         BSAssertFail();
         return FALSE;

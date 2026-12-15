@@ -62,7 +62,7 @@ CEFSystem::CEFSystem()
     g_nEFRandomCursor = 0;
     // A [0, 1) table that differs from run to run (the original divides by 32767, so 1.0 is possible,
     // and fills it before anything seeds the generator).
-    srand((unsigned int)GetTickCount());
+    srand((unsigned int)(GetTickCount() ^ (GetCurrentProcessId() << 16) ^ GetCurrentThreadId()));
     for (int i = 0; i < 5000; ++i)
         g_afEFRandom[i] = (float)((double)rand() / 32768.0);
 }

@@ -1599,7 +1599,7 @@ BOOL CRTNavMeshObj::SaveFile(CRTNavMeshObj* pMesh, IFileManager* pFileManager,
 
     SNavObjFileHeader header;
     memset(&header, 0, sizeof(header));
-    strcpy(header.szSignature, "JMXVBMS 0110");
+    strcpy_s(header.szSignature, sizeof(header.szSignature), "JMXVBMS 0110");
     if (!arRead.TryReadValue(header) || header.dwKeepSize < sizeof(header)
         || header.dwKeepSize > pFileManager->GetFileSize(arRead.m_hFile, NULL)
         || arRead.Seek(0, FILE_BEGIN) != 0)

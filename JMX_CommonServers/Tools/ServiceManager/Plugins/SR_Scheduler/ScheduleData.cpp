@@ -38,51 +38,51 @@ static CDateTime MakeLocalDateTime(int nYear, int nMonth, int nDay, int nHour, i
 }
 
 // 0x100015E0
-char* Schedule_FormatTypeName(int nType, char* pszOut)
+char* Schedule_FormatTypeName(int nType, char* pszOut, size_t cbOut)
 {
     switch (nType)
     {
     case SH_TYPE_EVERYDAYS:
-        sprintf(pszOut, "%02d - %s", nType, "Everyday, for (Duration) from (Start Time)");
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType, "Everyday, for (Duration) from (Start Time)");
         break;
     case SH_TYPE_SOMEDAYS:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every (Day Term), (Day)th day for (Duration) from (Start Time)");
         break;
     case SH_TYPE_EVERYWEEKS_DAYOFWEEK:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every week, specific (DayOfWeek) for (Duration) from (Start Time)");
         break;
     case SH_TYPE_SOMEWEEKS_DAYOFWEEK:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every (Week Term) week, (DayOfWeek) of (Week)th week for (Duration) from "
                 "(Start Time)");
         break;
     case SH_TYPE_EVERYMONTHS_DAYOFWEEK:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every month, (DayOfWeek) of (Week)th week for (Duration) from (Start Time)");
         break;
     case SH_TYPE_EVERYMONTHS_DATE:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every month, (Day)th day for (Duration) from (Start Time)");
         break;
     case SH_TYPE_SOMEMONTHS_DAYOFWEEK:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every (Month) month, (Month Term)th month & (DayOfWeek) in (Week)th week for "
                 "(Duration) from (Start Time)");
         break;
     case SH_TYPE_SOMEMONTHS_DATE:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every (Month) month, (Month Term)th month, (Day)th day for (Duration) from "
                 "(Start Time)");
         break;
     case SH_TYPE_REPEAT_SOMETIME:
-        sprintf(pszOut, "%02d - %s", nType,
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType,
                 "Every (Repeat Min) minute, stay (Active Min) minutes for (Duration) from "
                 "(Start Time)");
         break;
     case SH_TYPE_ONCE_DATE:
-        sprintf(pszOut, "%02d - %s", nType, "At Once for (Duration) from (Start Time)");
+        _snprintf_s(pszOut, cbOut, _TRUNCATE, "%02d - %s", nType, "At Once for (Duration) from (Start Time)");
         break;
     }
     return pszOut;
@@ -126,7 +126,7 @@ BYTE Schedule_GetDayOfWeekFromName(std::string strName)
 }
 
 // 0x10001710: the validity dates are printed with ':' between year, month and day.
-std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
+std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer, size_t cbBuffer) const
 {
     CDateTime dtNow(_time32(NULL));
     CDateTime dtStart = MakeLocalDateTime(dtNow.GetYear(), dtNow.GetMonth(), dtNow.GetDay(),
@@ -137,7 +137,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
     switch (nType)
     {
     case SH_TYPE_EVERYDAYS:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Everydays, %02d:%02d:%02d ~ %02d:%02d:%02d "
                 "( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day, byHour, byMinute,
@@ -147,7 +147,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
     case SH_TYPE_SOMEDAYS:
         // byDay has no place in the format and is not passed (the original passes it, every
         // value from the start time on lands one field to the right).
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every %d days, %02d:%02d:%02d ~ "
                 "%02d:%02d:%02d ( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day, nInterval,
@@ -155,7 +155,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 dtEnd.GetMinute(), dtEnd.GetSecond(), nDuration / 60);
         break;
     case SH_TYPE_EVERYWEEKS_DAYOFWEEK:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every Weeks, %s %02d:%02d:%02d ~ "
                 "%02d:%02d:%02d ( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day,
@@ -164,7 +164,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 nDuration / 60);
         break;
     case SH_TYPE_SOMEWEEKS_DAYOFWEEK:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every %d weeks, %dth week %s "
                 "%02d:%02d:%02d ~ %02d:%02d:%02d ( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day, nInterval, byWeek,
@@ -173,7 +173,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 nDuration / 60);
         break;
     case SH_TYPE_EVERYMONTHS_DAYOFWEEK:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every months, %dth week %s "
                 "%02d:%02d:%02d ~ %02d:%02d:%02d ( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day, byWeek,
@@ -182,7 +182,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 nDuration / 60);
         break;
     case SH_TYPE_EVERYMONTHS_DATE:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every months, %d day %02d:%02d:%02d ~ "
                 "%02d:%02d:%02d ( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day, byDay, byHour,
@@ -190,7 +190,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 dtEnd.GetSecond(), nDuration / 60);
         break;
     case SH_TYPE_SOMEMONTHS_DAYOFWEEK:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every %d months, %dth months %dth week %s "
                 "%02d:%02d:%02d ~ %02d:%02d:%02d ( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day, nInterval, byMonth,
@@ -199,7 +199,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 dtEnd.GetSecond(), nDuration / 60);
         break;
     case SH_TYPE_SOMEMONTHS_DATE:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] Every %d months, %dth months %d day "
                 "%02d:%02d:%02d ~ %02d:%02d:%02d ( %d min )",
                 b.year, b.month, b.day, e.year, e.month, e.day, nInterval, byMonth,
@@ -207,7 +207,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 dtEnd.GetMinute(), dtEnd.GetSecond(), nDuration / 60);
         break;
     case SH_TYPE_REPEAT_SOMETIME:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d:%02d:%02d - %02d:%02d:%02d ] for %02d:%02d:%02d ~ %02d:%02d:%02d, "
                 "Every %d Minute Repeaticion, Each Maintain %d Minute",
                 b.year, b.month, b.day, e.year, e.month, e.day, byHour, byMinute,
@@ -215,7 +215,7 @@ std::string SH_SCHEDULE_ROW::Describe(char* pszBuffer) const
                 nRepeatInterval, nRepeatLength);
         break;
     case SH_TYPE_ONCE_DATE:
-        sprintf(pszBuffer,
+        _snprintf_s(pszBuffer, cbBuffer, _TRUNCATE,
                 "[ %02d-%02d-%02d %02d:%02d:%02d ~ %02d-%02d-%02d %02d:%02d:%02d, at once",
                 b.year, b.month, b.day, b.hour, b.minute, b.second, e.year, e.month, e.day,
                 e.hour, e.minute, e.second);

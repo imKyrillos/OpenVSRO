@@ -36,10 +36,12 @@ int CFStream::Open(const char* pszFileName, int nMode)
 {
     Close();
 
+    if (pszFileName == NULL)
+        return 0;
     m_pFile = fopen(pszFileName, nMode == 0 ? "rb" : "wb");
     if (m_pFile == NULL)
         return 0;
-    lstrcpyA(m_szFileName, pszFileName);
+    strcpy_s(m_szFileName, sizeof(m_szFileName), pszFileName);
 
     m_lStart = ftell(m_pFile);
     if (nMode == 0)
@@ -66,7 +68,9 @@ int CFStream::Open(const char* pszFileName, int nMode)
 
 void CFStream::Read(void* pBuffer, size_t cb)
 {
-    if (m_lSize < (long)(m_nReadPos + cb))
+    if (pBuffer == NULL || m_pFile == NULL)
+        return;
+    if (m_lSize < 0 || cb > (size_t)m_lSize || m_nReadPos > (size_t)m_lSize - cb)
     {
         // "File: reading data beyond the file size?"
         ::MessageBoxA(NULL,
@@ -91,10 +95,19 @@ void CFStream::ReadString(std::string& strString)
 {
     int nLength = 0;
     Read(&nLength, sizeof(nLength));
+    strString.clear();
     if (0 < nLength)
     {
-        char* pszBuffer = (char*)malloc(nLength + 1);
-        Read(pszBuffer, nLength + 1);
+        const size_t cbRemaining = m_lSize > 0 && m_nReadPos <= (size_t)m_lSize
+                                       ? (size_t)m_lSize - m_nReadPos
+                                       : 0;
+        if (nLength > 16 * 1024 * 1024 || (size_t)nLength + 1 > cbRemaining)
+            return;
+        char* pszBuffer = (char*)malloc((size_t)nLength + 1);
+        if (pszBuffer == NULL)
+            return;
+        Read(pszBuffer, (size_t)nLength + 1);
+        pszBuffer[nLength] = '\0';
         strString = pszBuffer;
         free(pszBuffer);
     }

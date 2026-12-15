@@ -214,7 +214,7 @@ int APIENTRY WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLi
         return 0;
     }
 
-    srand(timeGetTime());
+    srand((unsigned)(timeGetTime() ^ (GetCurrentProcessId() << 16)));
 
     // The launcher handshake (0x8329E1): outside developer mode the client tells the launcher that
     // started it to close and waits for it. The vSRO clients are patched at this spot: in the build

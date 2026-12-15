@@ -55,7 +55,7 @@ SFMInfo* RegisterFMInfo(const char* pszContainerName)
     pInfo->adwReserved[0] = 0;
     pInfo->adwReserved[1] = 0;
     pInfo->qwBytesTransferred = 0;
-    strcpy(pInfo->szName, pszContainerName);
+    strcpy_s(pInfo->szName, sizeof(pInfo->szName), pszContainerName);
     GetLocalTime(&pInfo->stOpened);
     pInfo->dwProcessId = GetCurrentProcessId();
     return pInfo;

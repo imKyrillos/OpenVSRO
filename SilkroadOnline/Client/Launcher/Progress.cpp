@@ -64,7 +64,7 @@ BOOL CProgress::SetPos(UINT nPos)
     else
     {
         char szPercent[32];
-        sprintf(szPercent, "%d%%", (int)dPercent);
+        _snprintf_s(szPercent, sizeof(szPercent), _TRUNCATE, "%d%%", (int)dPercent);
         strText = szPercent;
     }
     CRect rc(0, 0, m_rcClient.right, m_rcClient.bottom - 1);

@@ -1,5 +1,6 @@
 #include "SR_ShardManager/Guild.h"
 #include "SR_ShardManager/CrestUploader.h"
+#include "SR_ShardManager/AQDBLoaders.h"
 #include "SR_ShardManager/TrainingCamp.h"
 #include "SR_ShardManager/Vote.h"
 
@@ -1772,7 +1773,7 @@ BOOL CGuildManager::DBIsExistingGuildName(const char* pszName)
     if (!pszName || !lstrlenA(pszName))
         BSAssertFail();
     char szSql[0xC00];
-    if (StringCchPrintfA(szSql, 0xC00, "{?=CALL _Guild_IsExistingGuildName ('%s')}", pszName))
+    if (StringCchPrintfA(szSql, 0xC00, "{?=CALL _Guild_IsExistingGuildName ('%s')}", AQ_EscapeSqlQuotes(pszName).c_str()))
     {
         BSAssertFail();
         return FALSE;
@@ -1787,7 +1788,7 @@ WORD CGuildManager::DBCreateGuild(DWORD dwCharID, DWORD* pdwGuildID, const char*
 {
     *pdwGuildID = 0;
     char szSql[0xC00];
-    if (StringCchPrintfA(szSql, 0xC00, "{?=CALL _Guild_Create ('%s',%d)}", pszName, dwCharID))
+    if (StringCchPrintfA(szSql, 0xC00, "{?=CALL _Guild_Create ('%s',%d)}", AQ_EscapeSqlQuotes(pszName).c_str(), dwCharID))
     {
         BSAssertFail();
         return GUILD_ERR_FAILED;

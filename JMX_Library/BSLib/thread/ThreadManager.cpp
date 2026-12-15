@@ -89,7 +89,7 @@ void __stdcall CThreadControl::Run(void* pArg)
     if (pJob)
     {
         srand(1);
-        srand((unsigned)time(NULL));
+        srand((unsigned)(time(NULL) ^ GetTickCount() ^ (GetCurrentProcessId() << 16) ^ GetCurrentThreadId()));
         m_dwExitCode = pJob->Run(&m_bStop, m_dwKey - 1);
         _endthreadex(m_dwExitCode);
     }

@@ -62,9 +62,9 @@ static void FillFileList()
         {
             if ((findData.byType & PACK_OBJ_DIRECTORY) && findData.szName[0] != '.')
             {
-                strcpy(szText, "[");
-                strcat(szText, findData.szName);
-                strcat(szText, "]");
+                strcpy_s(szText, sizeof(szText), "[");
+                strcat_s(szText, sizeof(szText), findData.szName);
+                strcat_s(szText, sizeof(szText), "]");
                 g_FMFile.InsertItem(nItem, szText);
                 g_FMFile.AddItem("[Folder] ");
                 FormatFileDate(szText, findData);
@@ -155,7 +155,7 @@ static void OnListClick()
     if (nItem >= g_FMFile.m_nDirCount)
     {
         g_FMFile.m_pFM->GetCurrentDirectory(255, g_FMFile.m_szDirPath);
-        strcpy(g_FMFile.m_szFileName, szText);
+        strcpy_s(g_FMFile.m_szFileName, sizeof(g_FMFile.m_szFileName), szText);
         SetWindowTextA(hName, szText);
     }
     else

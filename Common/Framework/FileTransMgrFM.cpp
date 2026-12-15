@@ -10,10 +10,18 @@
 #include "Common/Framework/MassiveMsg.h"     // g_pBSNet
 #include "GFXFileManager/GFXFileManager.h"
 
+enum { FILETRANS_MAX_UNCOMPRESSED_SIZE = 64 * 1024 * 1024 };
+
 int CUncompZlib::Uncompress(IFile* pFile, FILE_TRANS_ENTRY* pEntry)
 {
+    if (!pFile || pFile->m_dwSize < 4)
+        return -17;
     DWORD* pSrc = (DWORD*)pFile->GetMemory();
+    if (!pSrc)
+        return -17;
     uLongf dwLen = *pSrc;
+    if (dwLen == 0 || dwLen > FILETRANS_MAX_UNCOMPRESSED_SIZE)
+        return -17;
     Bytef* pDst = (Bytef*)operator new(dwLen);
     int nResult = -15;
     switch (uncompress(pDst, &dwLen, (const Bytef*)(pSrc + 1), pFile->m_dwSize - 4))

@@ -1,4 +1,18 @@
 #include "SR_GameServer/AsyncQuery.h"
+static std::string EscapeSqlQuotesLocal(const char* psz)
+{
+    std::string strOut;
+    if (!psz)
+        return strOut;
+    for (const char* p = psz; *p; ++p)
+    {
+        if (*p == '\'')
+            strOut += '\'';
+        strOut += *p;
+    }
+    return strOut;
+}
+
 
 #include "SR_GameServer/AsyncQuery_CharDataLoader.h"
 
@@ -712,7 +726,7 @@ BOOL AQ_COSManipulator::Init(DWORD_PTR dwSubject, int nKind, CGObjPC* pPC, DWORD
             m_dwTarget = GameObj_GetID((DWORD_PTR)pCOS);
             const CInstanceCOS* pRecord = (const CInstanceCOS*)GameObj_GetRecord((DWORD_PTR)pCOS);
             if (StringCchPrintfA(szSql, COS_SQL_SIZE, "{?=CALL _COS_Naming (%d,'%s')}",
-                                 pRecord->ID, (const char*)dwSubject))
+                                 pRecord->ID, EscapeSqlQuotesLocal((const char*)dwSubject).c_str()))
             {
                 BSAssertFail();
                 return FALSE;

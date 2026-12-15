@@ -40,7 +40,7 @@ BOOL ILinkedNode::Init(const char* pszName, int nData)
     if (pszName != NULL && strlen(pszName) != 0)
     {
         m_pszName = (char*)operator new(strlen(pszName) + 1);
-        strcpy(m_pszName, pszName);
+        strcpy_s(m_pszName, strlen(pszName) + 1, pszName);
     }
     m_nData = nData;
     return TRUE;
@@ -55,7 +55,7 @@ BOOL ILinkedNode::SetName(const char* pszName)
     if (pszName != NULL && strlen(pszName) != 0)
     {
         m_pszName = (char*)operator new(strlen(pszName) + 1);
-        strcpy(m_pszName, pszName);
+        strcpy_s(m_pszName, strlen(pszName) + 1, pszName);
     }
     return TRUE;
 }

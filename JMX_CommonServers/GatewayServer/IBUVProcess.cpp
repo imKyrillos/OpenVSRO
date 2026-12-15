@@ -162,7 +162,7 @@ bool CIBUVProcess::Initialize(const char* pszCharSet, CTask* pOwnerTask,
         pszError = "IBUV: Failed To Get ImageTransToMemW() Pointer from ImageTrans.dll";
         goto fail;
     }
-    srand((unsigned)time(NULL));
+    srand((unsigned)(time(NULL) ^ GetTickCount() ^ (GetCurrentProcessId() << 16) ^ GetCurrentThreadId()));
     m_fQueuePrepareRatio = fQueuePrepareRatio;
     m_dwQueueReserveCount = dwQueueReserveCount;
     m_pOwnerTask = pOwnerTask;

@@ -1,4 +1,5 @@
 #include "SR_ShardManager/Messenger.h"
+#include "SR_ShardManager/AQDBLoaders.h"
 
 #include <string.h>
 #include <strsafe.h>
@@ -505,7 +506,8 @@ WORD CMessengerMgr::AddFriend(CUser* pRequester, CUser* pTarget)
 
     char szSql[0xC00];
     if (StringCchPrintfA(szSql, 0xC00, "{?=CALL _Friend_Add (%d,'%s',%d,'%s')}", dwMyCharID,
-                         pRequester->GetCharName(), dwOtherCharID, pTarget->GetCharName()) != 0)
+                         AQ_EscapeSqlQuotes(pRequester->GetCharName()).c_str(), dwOtherCharID,
+                         AQ_EscapeSqlQuotes(pTarget->GetCharName()).c_str()) != 0)
     {
         BSAssertFail();
         return 2;

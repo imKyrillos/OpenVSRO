@@ -130,7 +130,7 @@ BOOL CDownloadWindow::UpdateProgress(const CLIENTNET_SHARED* pShared)
             m_pTotalProgress->SetPos(pShared->byTotalPercent);
 
         char szPath[2 * MAX_PATH];
-        sprintf(szPath, "%s\\%s", pShared->pCurrentFile->szPath, pShared->pCurrentFile->szName);
+        _snprintf_s(szPath, sizeof(szPath), _TRUNCATE, "%s\\%s", pShared->pCurrentFile->szPath, pShared->pCurrentFile->szName);
         CString strText(m_pFileProgress->GetText());
         if (strcmp(strText.GetBuffer(), szPath))
             m_pFileProgress->SetText(100, szPath);

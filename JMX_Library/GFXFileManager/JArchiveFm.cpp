@@ -190,14 +190,8 @@ bool CJArchiveFm::TryReadString(std::string& str)
 
 CJArchiveFm& CJArchiveFm::ReadString(std::string& str)
 {
-    UINT nSize;
-    ReadValue(nSize);
-    if (nSize > str.size())
-        str.append(nSize - str.size(), '\0');
-    else
-        str.erase(nSize);
-    char* pData = const_cast<char*>(str.data());
-    if (nSize)
-        Read(pData, nSize);
+    // Grow only for bytes actually present; a corrupt length must not force a huge allocation.
+    if (!TryReadString(str))
+        str.clear();
     return *this;
 }

@@ -87,7 +87,7 @@ bool AQ_CharDataSelector::QueryCharInfo()
         return false;
 
     char szClause[0xC00];
-    if (StringCchPrintfA(szClause, 0xC00, "WHERE CharName16 = '%s'", m_strName.c_str()) != S_OK)
+    if (StringCchPrintfA(szClause, 0xC00, "WHERE CharName16 = '%s'", AQ_EscapeSqlQuotes(m_strName).c_str()) != S_OK)
     {
         BSAssertFail();
         return false;

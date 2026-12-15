@@ -282,7 +282,7 @@ BYTE AQ_DB_LoadOpenMarket(CDBRecordList* pList, const std::string& strCharName)
             "select * from _OpenMarket with(nolock) where JID = \t\t\t\t\t\t\t\t(select UserJID "
             "from _User AS U with(nolock) JOIN _Char AS C with(nolock) ON U.CharID=C.CharID "
             "\t\t\t\t\t\t\t\twhere C.CharName16='%s') AND status < 0xff",
-            strCharName.c_str()) != S_OK)
+            AQ_EscapeSqlQuotes(strCharName).c_str()) != S_OK)
     {
         BSAssertFail();
         return 2;
@@ -330,7 +330,7 @@ BYTE AQ_DB_LoadCharTrainingCamp(CDBRecordList* pMembers, CDBRecordList* pBuffs,
         return 2;
     char szQuery[0xC00];
     if (StringCchPrintfA(szQuery, 0xC00, "{?=CALL _GetCharTrainingCamp ('%s')}",
-                         strCharName.c_str()) != S_OK)
+                         AQ_EscapeSqlQuotes(strCharName).c_str()) != S_OK)
     {
         BSAssertFail();
         return 7;
@@ -410,7 +410,7 @@ BYTE AQ_DB_LoadGuildData(CDBRecordList* pAlliances, CDBRecordList* pFortresses,
     const char* pszName = strGuildName.c_str();
     char szClause[0xC00];
     memset(szClause, 0, sizeof(szClause));
-    if (StringCchPrintfA(szClause, 0xC00, "WHERE Name = '%s'", pszName) != S_OK)
+    if (StringCchPrintfA(szClause, 0xC00, "WHERE Name = '%s'", AQ_EscapeSqlQuotes(pszName).c_str()) != S_OK)
     {
         BSAssertFail();
         return 2;

@@ -279,7 +279,7 @@ BOOL CBSClientDlg::OnInitDialog()
     if (!theApp.KillOtherLaunchers())
     {
         char szText[1024];
-        sprintf(szText, "Detected Abnormal Process..(System Error)");
+        _snprintf_s(szText, sizeof(szText), _TRUNCATE, "Detected Abnormal Process..(System Error)");
         MessageBox(szText, "Silkroad Online", MB_ICONEXCLAMATION);
         ReleaseAll();
         theApp.ExitInstance();
@@ -321,8 +321,8 @@ bool CBSClientDlg::InitClientPath()
     char szDrive[_MAX_DRIVE];
     char szDir[_MAX_DIR];
     GetModuleFileNameA(NULL, szPath, MAX_PATH);
-    _splitpath(szPath, szDrive, szDir, NULL, NULL);
-    _makepath(szPath, szDrive, szDir, NULL, NULL);
+    _splitpath_s(szPath, szDrive, sizeof(szDrive), szDir, sizeof(szDir), NULL, 0, NULL, 0);
+    _makepath_s(szPath, sizeof(szPath), szDrive, szDir, NULL, NULL);
     size_t nLength = strlen(szPath);
     if (szPath[nLength - 1] == '\\')
         szPath[nLength - 1] = 0;
@@ -453,15 +453,15 @@ bool CBSClientDlg::LoadDivisionInfo()
     char szClientName[MAX_PATH];
     memset(szClientName + 1, 0, sizeof(szClientName) - 1);
     if (g_byContentID == 1)
-        strcpy(szClientName, "Silkroad_TestIn");
+        strcpy_s(szClientName, sizeof(szClientName), "Silkroad_TestIn");
     else if (g_byContentID == 6)
-        strcpy(szClientName, "Silkroad_TestExt");
+        strcpy_s(szClientName, sizeof(szClientName), "Silkroad_TestExt");
     else
-        strcpy(szClientName, "Silkroad");
+        strcpy_s(szClientName, sizeof(szClientName), "Silkroad");
 
     char szTextPath[MAX_PATH];
-    _makepath(szTextPath, NULL, "server_dep", szClientName, NULL);
-    _makepath(szTextPath, NULL, szTextPath, "TextData\\textuisystem", "txt");
+    _makepath_s(szTextPath, sizeof(szTextPath), NULL, "server_dep", szClientName, NULL);
+    _makepath_s(szTextPath, sizeof(szTextPath), NULL, szTextPath, "TextData\\textuisystem", "txt");
     g_TextStringManager.Load(szTextPath, g_nLanguage, theApp.m_pMediaPk2);
 
     LString strName;
@@ -475,7 +475,7 @@ bool CBSClientDlg::LoadDivisionInfo()
         ReadDivisionString(stream, strFileName);
 
         char szKey[256];
-        sprintf(szKey, "DIV0%d", byDivision + 1);
+        _snprintf_s(szKey, sizeof(szKey), _TRUNCATE, "DIV0%d", byDivision + 1);
         strName.assign(szKey, strlen(szKey));
         strName.assign(g_TextStringManager.GetText(strName), 0, LString::npos);
         if (strName.size() == 0)
@@ -782,14 +782,14 @@ void CBSClientDlg::CheckDirectX()
         }
 
         char szFile[256];
-        sprintf(szFile, "IEXPLORE.EXE");
+        _snprintf_s(szFile, sizeof(szFile), _TRUNCATE, "IEXPLORE.EXE");
         LString strUrl = GetRefLinkUrl(LINK_DIRECTX);
         HINSTANCE hResult = ShellExecuteA(NULL, "open", szFile, strUrl.c_str(), NULL,
                                           SW_SHOWNORMAL);
         if ((int)(INT_PTR)hResult < 32)
         {
             char szError[1024];
-            sprintf(szError, "Explorer Execute Error (%d)", hResult);
+            _snprintf_s(szError, sizeof(szError), _TRUNCATE, "Explorer Execute Error (%d)", hResult);
             ::MessageBoxA(NULL, szError, "Silkroad Online", 0);
         }
         return;
@@ -849,7 +849,7 @@ void CBSClientDlg::RunReplacer()
 {
     CString strPath = m_strClientPath;
     char szReplacer[1024];
-    sprintf(szReplacer, "%s\\Replacer.exe", strPath.GetBuffer(0));
+    _snprintf_s(szReplacer, sizeof(szReplacer), _TRUNCATE, "%s\\Replacer.exe", strPath.GetBuffer(0));
 
     if (GetFileAttributesA(szReplacer) == INVALID_FILE_ATTRIBUTES)
     {
@@ -861,7 +861,7 @@ void CBSClientDlg::RunReplacer()
     char* pszPath = strPath.GetBuffer(0);
     DWORD dwNewVersion = m_dwNewVersion;
     char szCommandLine[1024];
-    sprintf(szCommandLine, "%s %s %d %ld %s", szReplacer, "Silkroad.exe",
+    _snprintf_s(szCommandLine, sizeof(szCommandLine), _TRUNCATE, "%s %s %d %ld %s", szReplacer, "Silkroad.exe",
             GetModuleHandleA(NULL), dwNewVersion, pszPath);
 
     STARTUPINFOA si;
@@ -947,7 +947,7 @@ void CBSClientDlg::OnBnClickedStart()
     m_btnStart.ShowWindow(SW_HIDE);
 
     char szClient[MAX_PATH];
-    _makepath(szClient, NULL, m_strClientPath.GetBuffer(0), "sro_client", "exe");
+    _makepath_s(szClient, sizeof(szClient), NULL, m_strClientPath.GetBuffer(0), "sro_client", "exe");
 
     STARTUPINFOA si;
     memset(&si, 0, sizeof(si));
@@ -958,7 +958,7 @@ void CBSClientDlg::OnBnClickedStart()
     char szWindow[16];
     _itoa((int)(INT_PTR)GetSafeHwnd(), szWindow, 10);
     char szCommandLine[1024];
-    sprintf(szCommandLine, "%s %s /%d %d %d", szClient, szWindow, g_byContentID, g_byDivision,
+    _snprintf_s(szCommandLine, sizeof(szCommandLine), _TRUNCATE, "%s %s /%d %d %d", szClient, szWindow, g_byContentID, g_byDivision,
             m_byGatewayID);
 
     PROCESS_INFORMATION pi;
@@ -1080,7 +1080,7 @@ LRESULT CBSClientDlg::OnPatchResult(WPARAM wParam, LPARAM lParam)
                                            TRUE, pFiles);
         if (byError)
         {
-            sprintf(szText, "Download Manager Init Failed with [ error_code = (%d)]", byError);
+            _snprintf_s(szText, sizeof(szText), _TRUNCATE, "Download Manager Init Failed with [ error_code = (%d)]", byError);
             ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONHAND);
         }
         else

@@ -301,6 +301,7 @@ int CDBQuery::ExecuteFormat(const char* pszFormat, ...)
     {
         m_szQuery[sizeof(m_szQuery) - 1] = 0;
         BSAssertFail();
+        return -1;  // Never execute a truncated query.
     }
     else if (n == sizeof(m_szQuery) - 1)
     {

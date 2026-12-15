@@ -48,6 +48,18 @@ static void WriteByte(CMsg* pMsg, BYTE b)
     pMsg->WriteBytes(&b, 1);
 }
 
+static std::string SqlQuoted(const std::string& str)
+{
+    std::string strOut;
+    for (std::string::size_type i = 0; i < str.size(); ++i)
+    {
+        if (str[i] == '\'')
+            strOut += '\'';
+        strOut += str[i];
+    }
+    return strOut;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Allocation
 
@@ -153,7 +165,7 @@ bool COverlapJob_CheckCharName::Execute()
     query.m_nRowSize = 1;
     query.m_nBufferSize = 1;
     query.m_nSession = 0;
-    if (query.ExecuteFormat("exec _CheckCharName %d,'%s',%d,%d", m_by20, m_strName.c_str(),
+    if (query.ExecuteFormat("exec _CheckCharName %d,'%s',%d,%d", m_by20, SqlQuoted(m_strName).c_str(),
                             m_by21, m_by22) < 0)
     {
         m_byResult = 2;
@@ -441,8 +453,8 @@ bool COverlapJob_ManageShardCharacterData::Execute()
     query.m_pSession = g_pAccountDBSession;
     query.m_nSession = 0;
     return query.ExecuteFormat("exec _ManageShardCharName %d, %d, %d, '%s', '%s'", m_byType,
-                               m_dw2C, m_wShardID, m_strName.c_str(),
-                               m_strName2.c_str()) >= 0;
+                               m_dw2C, m_wShardID, SqlQuoted(m_strName).c_str(),
+                               SqlQuoted(m_strName2).c_str()) >= 0;
 }
 
 void COverlapJob_ManageShardCharacterData::Answer(BYTE byResult)
@@ -533,7 +545,7 @@ bool COverlapJob_RefreshShardUser::Execute()
          ++it)
     {
         if (query.ExecuteFormat("exec _AddCurrentUserCount %d, %d, '%s'", it->wShardID,
-                                it->wUserCount, strTime.c_str()) < 0)
+                                it->wUserCount, SqlQuoted(strTime).c_str()) < 0)
         {
             return false;
         }

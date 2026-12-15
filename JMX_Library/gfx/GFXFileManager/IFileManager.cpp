@@ -89,9 +89,9 @@ BOOL IFileManager::ShowFileDialog(FM_FILE_DIALOG* pDialog)
     if (nResult == IDOK)
     {
         if (pDialog->pszOutDir != NULL)
-            strcpy(pDialog->pszOutDir, g_FMFile.m_szDirPath);
+            strcpy_s(pDialog->pszOutDir, sizeof(g_FMFile.m_szDirPath), g_FMFile.m_szDirPath);
         if (pDialog->pszOutFile != NULL)
-            strcpy(pDialog->pszOutFile, g_FMFile.m_szFileName);
+            strcpy_s(pDialog->pszOutFile, sizeof(g_FMFile.m_szFileName), g_FMFile.m_szFileName);
         bChosen = TRUE;
     }
     if (pDialog->bRestoreDir || !bChosen)

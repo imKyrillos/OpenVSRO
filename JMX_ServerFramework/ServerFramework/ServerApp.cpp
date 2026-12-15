@@ -754,7 +754,7 @@ static int StartupError(HANDLE* phSemaphore, const char* pszBoxFormat, const cha
 
 int CServerApp::Startup(HINSTANCE hInstance, const char* pszCmdLine)
 {
-    srand(GetTickCount());
+    srand(GetTickCount() ^ (GetCurrentProcessId() << 16) ^ GetCurrentThreadId());
     SYSTEM_INFO si;
     GetSystemInfo(&si);
     g_ServerGlobals.dwProcessorCount = si.dwNumberOfProcessors;

@@ -290,7 +290,7 @@ void Distort(BYTE* out, const BYTE* in, int w, int h, int angleDeg, int scalePct
 bool RenderImage(const WCHAR* text, int w, int h, int n5, int n6, int n7, int n8, int n9,
                  int n10, int n11, BYTE** outDraw, BYTE** outDistorted, int* alignedWOut)
 {
-    srand((unsigned)time(NULL));
+    srand((unsigned)(time(NULL) ^ GetTickCount() ^ (GetCurrentProcessId() << 16) ^ GetCurrentThreadId()));
     int alignedW = (w + 7) & ~7;
     size_t size = (size_t)alignedW * (size_t)h;
     BYTE* buf1 = (BYTE*)malloc(size != 0 ? size : 1);
@@ -613,18 +613,18 @@ bool RegisterServerImpl(bool unregister)
     char modulePath[MAX_PATH] = {0};
     GetModuleFileNameA(g_hModule, modulePath, MAX_PATH);
     char clsidKey[128];
-    sprintf(clsidKey, "CLSID\\%s", CLSID_STRING);
+    _snprintf_s(clsidKey, sizeof(clsidKey), _TRUNCATE, "CLSID\\%s", CLSID_STRING);
     char sub[256];
     bool ok = true;
     if (!unregister)
     {
         ok = SetRegString(HKEY_CLASSES_ROOT, clsidKey, NULL, "CImageTransform Object") && ok;
-        sprintf(sub, "%s\\InprocServer32", clsidKey);
+        _snprintf_s(sub, sizeof(sub), _TRUNCATE, "%s\\InprocServer32", clsidKey);
         ok = SetRegString(HKEY_CLASSES_ROOT, sub, NULL, modulePath) && ok;
         ok = SetRegString(HKEY_CLASSES_ROOT, sub, "ThreadingModel", "Apartment") && ok;
-        sprintf(sub, "%s\\ProgID", clsidKey);
+        _snprintf_s(sub, sizeof(sub), _TRUNCATE, "%s\\ProgID", clsidKey);
         ok = SetRegString(HKEY_CLASSES_ROOT, sub, NULL, "ImageTrans.ImageTransform") && ok;
-        sprintf(sub, "%s\\VersionIndependentProgID", clsidKey);
+        _snprintf_s(sub, sizeof(sub), _TRUNCATE, "%s\\VersionIndependentProgID", clsidKey);
         ok = SetRegString(HKEY_CLASSES_ROOT, sub, NULL, "ImageTrans.ImageTransform") && ok;
         ok = SetRegString(HKEY_CLASSES_ROOT, "ImageTrans.ImageTransform", NULL,
                           "CImageTransform Object") && ok;
@@ -637,11 +637,11 @@ bool RegisterServerImpl(bool unregister)
     }
     else
     {
-        sprintf(sub, "%s\\VersionIndependentProgID", clsidKey);
+        _snprintf_s(sub, sizeof(sub), _TRUNCATE, "%s\\VersionIndependentProgID", clsidKey);
         ok = DeleteRegKey(HKEY_CLASSES_ROOT, sub) && ok;
-        sprintf(sub, "%s\\ProgID", clsidKey);
+        _snprintf_s(sub, sizeof(sub), _TRUNCATE, "%s\\ProgID", clsidKey);
         ok = DeleteRegKey(HKEY_CLASSES_ROOT, sub) && ok;
-        sprintf(sub, "%s\\InprocServer32", clsidKey);
+        _snprintf_s(sub, sizeof(sub), _TRUNCATE, "%s\\InprocServer32", clsidKey);
         ok = DeleteRegKey(HKEY_CLASSES_ROOT, sub) && ok;
         ok = DeleteRegKey(HKEY_CLASSES_ROOT, clsidKey) && ok;
         ok = DeleteRegKey(HKEY_CLASSES_ROOT, "ImageTrans.ImageTransform\\CLSID") && ok;

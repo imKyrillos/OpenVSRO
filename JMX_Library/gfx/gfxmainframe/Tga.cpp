@@ -36,11 +36,16 @@ void CTga::Release()
 BYTE* CTga::Create(int nWidth, int nHeight)
 {
     Release();
+    if (nWidth <= 0 || nHeight <= 0 || nWidth > 16384 || nHeight > 16384)
+        return NULL;
+    const __int64 nPixels = (__int64)nWidth * nHeight;
+    if (nPixels > 32 * 1024 * 1024)
+        return NULL;
     m_nWidth = nWidth;
     m_nHeight = nHeight;
     m_nPitch = nWidth * 4;
     m_nBitCount = 32;
-    m_pData = (BYTE*)new DWORD[nWidth * nHeight];
+    m_pData = (BYTE*)new DWORD[(size_t)nPixels];
     return m_pData;
 }
 
@@ -55,9 +60,15 @@ BOOL CTga::Load(LPCSTR pszFileName)
         return FALSE;
 
     STgaHeader hdr;
-    DWORD dwRead;
-    ReadFile(hFile, &hdr, sizeof(hdr), &dwRead, NULL);
-    if (hdr.byColorMapType || (hdr.byImageType != 10 && hdr.byImageType != 2))
+    DWORD dwRead = 0;
+    if (!ReadFile(hFile, &hdr, sizeof(hdr), &dwRead, NULL) || dwRead != sizeof(hdr))
+    {
+        CloseHandle(hFile);
+        return FALSE;
+    }
+    if (hdr.byColorMapType || (hdr.byImageType != 10 && hdr.byImageType != 2) ||
+        hdr.wWidth == 0 || hdr.wHeight == 0 || hdr.wWidth > 16384 || hdr.wHeight > 16384 ||
+        (__int64)hdr.wWidth * hdr.wHeight > 32 * 1024 * 1024)
     {
         CloseHandle(hFile);
         return FALSE;
@@ -76,7 +87,7 @@ BOOL CTga::Load(LPCSTR pszFileName)
         Release();
         return FALSE;
     }
-    m_pData = new BYTE[m_nHeight * m_nPitch + 128 * 4];
+    m_pData = new BYTE[(size_t)m_nHeight * (size_t)m_nPitch + 128 * 4];
     if (!m_pData)
     {
         CloseHandle(hFile);
@@ -93,15 +104,24 @@ BOOL CTga::Load(LPCSTR pszFileName)
         int nDecoded = 0;
         if (hdr.byImageType == 10)
         {
-            while (nDecoded < nTotal)
+            bool bReadOk = true;
+            while (nDecoded < nTotal && bReadOk)
             {
                 char cPacket = 0;
-                ReadFile(hFile, &cPacket, 1, &dwRead, NULL);
+                if (!ReadFile(hFile, &cPacket, 1, &dwRead, NULL) || dwRead != 1)
+                {
+                    bReadOk = false;
+                    break;
+                }
                 int n = (cPacket & 0x7F) + 1;
                 BYTE pixel[4] = { 0, 0, 0, 0 };
                 if (cPacket < 0)
                 {
-                    ReadFile(hFile, pixel, nBpp, &dwRead, NULL);
+                    if (!ReadFile(hFile, pixel, nBpp, &dwRead, NULL) || dwRead != (DWORD)nBpp)
+                    {
+                        bReadOk = false;
+                        break;
+                    }
                     for (int k = 0; k < n; ++k)
                     {
                         if (nDecoded < nTotal)
@@ -120,7 +140,11 @@ BOOL CTga::Load(LPCSTR pszFileName)
                 {
                     for (int k = 0; k < n; ++k)
                     {
-                        ReadFile(hFile, pixel, nBpp, &dwRead, NULL);
+                        if (!ReadFile(hFile, pixel, nBpp, &dwRead, NULL) || dwRead != (DWORD)nBpp)
+                        {
+                            bReadOk = false;
+                            break;
+                        }
                         if (nDecoded < nTotal)
                         {
                             const int nFileRow = nDecoded / m_nWidth;
@@ -134,13 +158,25 @@ BOOL CTga::Load(LPCSTR pszFileName)
                     }
                 }
             }
+            if (!bReadOk)
+            {
+                CloseHandle(hFile);
+                Release();
+                return FALSE;
+            }
         }
         else
         {
             BYTE* pRow = new BYTE[m_nPitch];
             for (int nFileRow = 0; nFileRow < m_nHeight; ++nFileRow)
             {
-                ReadFile(hFile, pRow, m_nPitch, &dwRead, NULL);
+                if (!ReadFile(hFile, pRow, m_nPitch, &dwRead, NULL) || dwRead != (DWORD)m_nPitch)
+                {
+                    delete[] pRow;
+                    CloseHandle(hFile);
+                    Release();
+                    return FALSE;
+                }
                 const int nMemRow = (hdr.byDescriptor & 0x20) ? nFileRow : m_nHeight - 1 - nFileRow;
                 BYTE* pDest = m_pData + nMemRow * m_nPitch;
                 if (hdr.byDescriptor & 0x10)
@@ -469,7 +505,9 @@ BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
 
     STgaHeader hdr;
     ar.Read((char*)&hdr, sizeof(hdr));
-    if (hdr.byColorMapType || (hdr.byImageType != 10 && hdr.byImageType != 2))
+    if (hdr.byColorMapType || (hdr.byImageType != 10 && hdr.byImageType != 2) ||
+        hdr.wWidth == 0 || hdr.wHeight == 0 || hdr.wWidth > 16384 || hdr.wHeight > 16384 ||
+        (__int64)hdr.wWidth * hdr.wHeight > 32 * 1024 * 1024)
         return FALSE;
     if (hdr.byIdLength)
         ar.Skip(hdr.byIdLength);
@@ -484,7 +522,7 @@ BOOL CTga::LoadFromArchive(const char* pszName, IFileManager* pFileManager)
         Release();
         return FALSE;
     }
-    m_pData = new BYTE[m_nPitch * m_nHeight + 128 * 4];   // Not in the original (fix): the slack of Load
+    m_pData = new BYTE[(size_t)m_nPitch * (size_t)m_nHeight + 128 * 4];   // Not in the original (fix): the slack of Load
     if (!m_pData)
     {
         Release();

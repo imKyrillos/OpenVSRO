@@ -27,8 +27,9 @@ void InitExePath()
         szFullPath[0] = '\0';
     szFullPath[MAX_PATH - 1] = '\0';
 
-    _splitpath(szFullPath, szDrive, szDir, szFileName, szExt);
+    _splitpath_s(szFullPath, szDrive, sizeof(szDrive), szDir, sizeof(szDir),
+                 szFileName, sizeof(szFileName), szExt, sizeof(szExt));
 
-    _makepath(g_szExeDir, szDrive, szDir, "", "");
-    _makepath(g_szExeName, "", "", szFileName, szExt);
+    _makepath_s(g_szExeDir, sizeof(g_szExeDir), szDrive, szDir, "", "");
+    _makepath_s(g_szExeName, sizeof(g_szExeName), "", "", szFileName, szExt);
 }

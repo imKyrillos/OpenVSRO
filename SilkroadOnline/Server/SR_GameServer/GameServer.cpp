@@ -260,7 +260,7 @@ bool CGameServer::RegisterMainProcessTask()
 bool CGameServer::OnLocalDataInitialized()
 {
     srand(1);
-    srand((unsigned)time(NULL));
+    srand((unsigned)(time(NULL) ^ GetTickCount() ^ (GetCurrentProcessId() << 16) ^ GetCurrentThreadId()));
     CERT_SHARD* pShard = g_pSelfBody->pShard;
     CShardDB* pDB = GetSingleton_CShardDB();
     if (!pDB->Connect((const char*)pShard + 0x24, (const char*)pShard + 0x124))

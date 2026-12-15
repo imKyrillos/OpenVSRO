@@ -115,7 +115,7 @@ void CReplacerDlg::Fail(int nErrorCode)
 {
     ::ShowWindow(g_hMainWnd, SW_HIDE);
     char szText[128];
-    sprintf(szText, "Update failed with error_code[%d]", nErrorCode);
+    _snprintf_s(szText, sizeof(szText), _TRUNCATE, "Update failed with error_code[%d]", nErrorCode);
     ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONERROR);
     ::SendMessageA(m_hWnd, WM_CLOSE, 0, 0);
 }
@@ -194,7 +194,7 @@ void CReplacerDlg::Replace(char* pszCmdLine)
     g_hProgressWnd = ::GetDlgItem(g_hMainWnd, IDC_PROGRESS1);
 
     char szReplacePk[MAX_PATH];
-    sprintf(szReplacePk, "%s\\%s\\Replace.pk", strDir.c_str(), "\\TempPath");
+    _snprintf_s(szReplacePk, sizeof(szReplacePk), _TRUNCATE, "%s\\%s\\Replace.pk", strDir.c_str(), "\\TempPath");
 
     CFStream stream;
     BOOL bPkOpened = FALSE;
@@ -254,7 +254,7 @@ void CReplacerDlg::Replace(char* pszCmdLine)
             if (FileExists(strTemp.c_str()) == 0)
             {
                 char szText[1024];
-                sprintf(szText, "Update temp-file [%s] is damaged. Please try again.",
+                _snprintf_s(szText, sizeof(szText), _TRUNCATE, "Update temp-file [%s] is damaged. Please try again.",
                         strTemp.c_str());
                 ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONERROR);
                 Fail(7);
@@ -281,7 +281,7 @@ void CReplacerDlg::Replace(char* pszCmdLine)
                     {
                         DWORD dwError = GetLastError();
                         char szText[1024];
-                        sprintf(szText,
+                        _snprintf_s(szText, sizeof(szText), _TRUNCATE,
                                 "Failed to replace %s file. Please Restart Your System and "
                                 "Try agin.. [error_code(%d)]",
                                 strFinal.c_str(), dwError);
@@ -309,7 +309,7 @@ void CReplacerDlg::Replace(char* pszCmdLine)
                 {
                     DWORD dwError = GetLastError();
                     char szText[1024];
-                    sprintf(szText,
+                    _snprintf_s(szText, sizeof(szText), _TRUNCATE,
                             "Failed to Move %s file. Please Restart Your System and "
                             "Try agin.. [error_code(%d)]",
                             strFinal.c_str(), dwError);
@@ -325,7 +325,7 @@ void CReplacerDlg::Replace(char* pszCmdLine)
         DeleteFileA(szReplacePk);
 
     char szClientExe[MAX_PATH];
-    _makepath(szClientExe, NULL, strDir.c_str(), "client", "exe");
+    _makepath_s(szClientExe, sizeof(szClientExe), NULL, strDir.c_str(), "client", "exe");
     DeleteFileA(szClientExe);
 
     if (!SaveUpdatedVersion(strDir.c_str(), (WORD)lNewVersion))
@@ -336,11 +336,11 @@ void CReplacerDlg::Replace(char* pszCmdLine)
     }
 
     char szLauncher[MAX_PATH];
-    sprintf(szLauncher, "%s\\%s", strDir.c_str(), pszCmdLine);
+    _snprintf_s(szLauncher, sizeof(szLauncher), _TRUNCATE, "%s\\%s", strDir.c_str(), pszCmdLine);
     if (GetFileAttributesA(szLauncher) == INVALID_FILE_ATTRIBUTES)
     {
         char szText[1024];
-        sprintf(szText, "Launcher[%s] file is not exits.", szLauncher);
+        _snprintf_s(szText, sizeof(szText), _TRUNCATE, "Launcher[%s] file is not exits.", szLauncher);
         ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONERROR);
         g_vecReplace.clear();
         return;
@@ -353,7 +353,7 @@ void CReplacerDlg::Replace(char* pszCmdLine)
     if (!CreateProcessA(NULL, szLauncher, NULL, NULL, FALSE, 0, NULL, NULL, &si, &pi))
     {
         char szText[1024];
-        sprintf(szText, "Failed to execute Launcher[%s].", pszCmdLine);
+        _snprintf_s(szText, sizeof(szText), _TRUNCATE, "Failed to execute Launcher[%s].", pszCmdLine);
         ::MessageBoxA(NULL, szText, "Silkroad Online", MB_ICONERROR);
     }
     PostQuitMessage(0);
@@ -379,12 +379,12 @@ struct SVersionFile
 BOOL SaveUpdatedVersion(const char* pszDir, WORD wVersion)
 {
     char szMediaPath[MAX_PATH];
-    strcpy(szMediaPath, pszDir);
-    strcat(szMediaPath, "\\Media.pk2");
+    strcpy_s(szMediaPath, sizeof(szMediaPath), pszDir);
+    strcat_s(szMediaPath, sizeof(szMediaPath), "\\Media.pk2");
 
     char szDllPath[MAX_PATH];
-    strcpy(szDllPath, pszDir);
-    strcat(szDllPath, "\\GFXFileManager.dll");
+    strcpy_s(szDllPath, sizeof(szDllPath), pszDir);
+    strcat_s(szDllPath, sizeof(szDllPath), "\\GFXFileManager.dll");
 
     CAutoFileManager autoFM;
     if (!autoFM.LoadDll(szDllPath))
@@ -417,7 +417,7 @@ BOOL SaveUpdatedVersion(const char* pszDir, WORD wVersion)
 
     // The key buffer holds "SILKROADVERSION"; the cipher uses its first 8 bytes.
     char szKey[16];
-    strcpy(szKey, "SILKROADVERSION");
+    strcpy_s(szKey, sizeof(szKey), "SILKROADVERSION");
     CBlowFish blowFish;
     blowFish.Initialize((const BYTE*)szKey);
     DWORD dwLength = blowFish.Encrypt(szVersion, szEncrypted, (DWORD)strlen(szVersion));

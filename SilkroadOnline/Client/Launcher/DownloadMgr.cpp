@@ -83,9 +83,9 @@ void DOWNLOAD_FILE::CopyFrom(const CLIENT_PATCH_FILE& file)
     dwID = file.dwID;
     dwSize = file.dwSize;
     bPacked = file.bPacked;
-    strcpy(szName, file.szName);
-    strcpy(szLocalPath, file.szLocalPath);
-    strcpy(szPath, file.szPath);
+    strcpy_s(szName, sizeof(szName), file.szName);
+    strcpy_s(szLocalPath, sizeof(szLocalPath), file.szLocalPath);
+    strcpy_s(szPath, sizeof(szPath), file.szPath);
     ftReceived = file.ftLastWrite;
 }
 
@@ -132,8 +132,8 @@ BYTE CDownloadMgr::Start(CWnd* pParent, DWORD dwNewVersion, const char* pszClien
     m_strClientPath = pszClientPath;
     char szTempDir[MAX_PATH];
     char szInfoFile[MAX_PATH];
-    _makepath(szTempDir, NULL, m_strClientPath.GetBuffer(0), "TempPath", NULL);
-    _makepath(szInfoFile, NULL, szTempDir, "DNINF", "dat");
+    _makepath_s(szTempDir, sizeof(szTempDir), NULL, m_strClientPath.GetBuffer(0), "TempPath", NULL);
+    _makepath_s(szInfoFile, sizeof(szInfoFile), NULL, szTempDir, "DNINF", "dat");
     m_strInfoFile = szInfoFile;
     DeleteFiles();
 
@@ -198,8 +198,8 @@ int CDownloadMgr::AddReceivedFile(CLIENT_PATCH_FILE* pFile)
 BOOL CDownloadMgr::FinishDownload()
 {
     char szPath[MAX_PATH];
-    _makepath(szPath, NULL, m_strClientPath.GetBuffer(0), "TempPath", NULL);
-    _makepath(szPath, NULL, szPath, "Replace", "pk");
+    _makepath_s(szPath, sizeof(szPath), NULL, m_strClientPath.GetBuffer(0), "TempPath", NULL);
+    _makepath_s(szPath, sizeof(szPath), NULL, szPath, "Replace", "pk");
     DeleteFileA(szPath);
 
     CFStream stream;
@@ -286,8 +286,8 @@ void CDownloadMgr::SaveInfo()
     char szDrive[_MAX_DRIVE];
     char szDir[_MAX_DIR];
     char szPath[MAX_PATH];
-    _splitpath(m_strInfoFile.GetBuffer(0), szDrive, szDir, NULL, NULL);
-    _makepath(szPath, szDrive, szDir, NULL, NULL);
+    _splitpath_s(m_strInfoFile.GetBuffer(0), szDrive, sizeof(szDrive), szDir, sizeof(szDir), NULL, 0, NULL, 0);
+    _makepath_s(szPath, sizeof(szPath), szDrive, szDir, NULL, NULL);
     CreateDirectoryA(szPath, NULL);
 
     CFStream stream;
@@ -410,8 +410,8 @@ BOOL CDownloadMgr::CheckDiskSpace(const ClientPatchFileList* pFiles)
 {
     char szDrive[64];
     memset(szDrive, 0, sizeof(szDrive));
-    _splitpath(m_strClientPath.GetBuffer(0), szDrive, NULL, NULL, NULL);
-    strcat(szDrive, "\\");
+    _splitpath_s(m_strClientPath.GetBuffer(0), szDrive, sizeof(szDrive), NULL, 0, NULL, 0, NULL, 0);
+    strcat_s(szDrive, sizeof(szDrive), "\\");
 
     ULARGE_INTEGER qwFreeToCaller;
     ULARGE_INTEGER qwTotal;

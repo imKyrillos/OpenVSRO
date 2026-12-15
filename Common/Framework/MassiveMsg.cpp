@@ -205,9 +205,13 @@ void CMassiveMsg::SendTo(DWORD dwSessionID, BOOL bKeep)
     }
 }
 
+enum { MASSIVE_MAX_PARTS = 1024 };
+
 // sro_client 0x4D6430 has no check.
 void CMassiveMsg::SetRecvHeader(WORD wOpcode, WORD wPartCount)
 {
+    if (wPartCount == 0 || wPartCount > MASSIVE_MAX_PARTS)
+        throw 0;  // Part count comes from the wire; cap it so a peer cannot exhaust memory.
     m_wPendingParts = wPartCount;
     m_wOpcode = wOpcode;
 #ifndef SRO_CLIENT
@@ -219,6 +223,8 @@ void CMassiveMsg::SetRecvHeader(WORD wOpcode, WORD wPartCount)
 // Returns true once the last part arrived. sro_client 0x4D6440 has no check.
 bool CMassiveMsg::AddRecvPart(CMsg* pMsg)
 {
+    if (!m_wPendingParts || m_MsgList.size() >= MASSIVE_MAX_PARTS)
+        throw 0;
 #ifndef SRO_CLIENT
     if (!m_wPendingParts)
         BSAssertFail();
@@ -235,6 +241,8 @@ void CMassiveMsg::BeginRead()
 {
     if (m_nMode != MASSIVE_MODE_WRITE)
         BSAssertFail();
+    if (m_MsgList.empty())
+        throw 0;
     m_nCurrentReadMsg = 0;
     m_pCurMsg = m_MsgList[0];
     for (MsgList::iterator it = m_MsgList.begin(); it != m_MsgList.end(); ++it)

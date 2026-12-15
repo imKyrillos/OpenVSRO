@@ -347,7 +347,7 @@ DWORD WriteLogLine(const char* line)
     SYSTEMTIME st;
     memset(&st, 0, sizeof(st));
     GetLocalTime(&st);
-    sprintf(szName, "XTRAP_S_%02d%02d%02d.LOG", (int)st.wYear, (int)st.wMonth, (int)st.wDay);
+    _snprintf_s(szName, sizeof(szName), _TRUNCATE, "XTRAP_S_%02d%02d%02d.LOG", (int)st.wYear, (int)st.wMonth, (int)st.wDay);
     FILE* file = fopen(szName, "a+t");
     if (!file)
         return 1;
@@ -369,7 +369,7 @@ DWORD EnqueueLog(const char* line)
     DWORD next = (g_dwLogQueueTail + 1) % 100;
     if (next == g_dwLogQueueHead)
         return 1;
-    strcpy(g_szLogQueue[g_dwLogQueueTail], line);
+    strcpy_s(g_szLogQueue[g_dwLogQueueTail], sizeof(g_szLogQueue[g_dwLogQueueTail]), line);
     g_dwLogQueueTail = next;
     return 0;
 }
@@ -382,7 +382,7 @@ DWORD DequeueLog(char* out)
         return 1;
     if (g_dwLogQueueHead == g_dwLogQueueTail)
         return 1;
-    strcpy(out, g_szLogQueue[g_dwLogQueueHead]);
+    strcpy_s(out, 1024, g_szLogQueue[g_dwLogQueueHead]);  // caller buffer contract: 1024 (LogThreadProc buf)
     g_dwLogQueueHead = (g_dwLogQueueHead + 1) % 100;
     return 0;
 }
@@ -1297,7 +1297,7 @@ __declspec(dllexport) DWORD __cdecl XTrap_S_SaveLog(void* session, void* /*reser
     SYSTEMTIME st;
     memset(&st, 0, sizeof(st));
     GetLocalTime(&st);
-    sprintf(header, "[%02d:%02d:%02d] [%s][%s][%s][%s][%d] ",
+    _snprintf_s(header, sizeof(header), _TRUNCATE, "[%02d:%02d:%02d] [%s][%s][%s][%s][%d] ",
             (int)st.wHour, (int)st.wMinute, (int)st.wSecond, s1, s2, s3, s4, n1);
     DWORD* s = (DWORD*)session;
     DWORD* det = &s[52];
@@ -1305,7 +1305,7 @@ __declspec(dllexport) DWORD __cdecl XTrap_S_SaveLog(void* session, void* /*reser
     switch (code)
     {
     case 0x201:
-        sprintf(body, "%08X_%08X %08X_%d_%d %08X_%d_%08X_%08X", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%d_%d %08X_%d_%08X_%08X", 0x515, code,
                 det[0], (int)det[1], (int)det[2], det[4], (int)det[3], (int)det[6], (int)det[5]);
         break;
     case 0x202:
@@ -1317,60 +1317,60 @@ __declspec(dllexport) DWORD __cdecl XTrap_S_SaveLog(void* session, void* /*reser
         const char* m9 = (det[9] != det[4]) ? "F" : "T";
         const char* m8 = (det[8] != det[3]) ? "F" : "T";
         const char* m7 = (det[7] != det[2]) ? "F" : "T";
-        sprintf(body, "%08X_%08X %08X_%08X_%08X_%08X %08X_%08X_%08X_%08X %s.%s.%s.%s", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%08X_%08X_%08X %08X_%08X_%08X_%08X %s.%s.%s.%s", 0x515, code,
                 det[7], det[8], det[9], det[6], det[2], det[3], det[4], det[1],
                 m7, m8, m9, m6);
         break;
     }
     case 0x205:
-        sprintf(body, "%08X_%08X %d", 0x515, code, (int)det[10]);
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %d", 0x515, code, (int)det[10]);
         break;
     case 0x206:
-        sprintf(body, "%08X_%08X %08X_%08X_%08X_%08X_%08X_%08X", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%08X_%08X_%08X_%08X_%08X", 0x515, code,
                 det[0], det[1], det[3], det[2], det[4], det[5]);
         break;
     case 0x207:
-        sprintf(body, "%08X_%08X %d_%d_%d_%d_%d_%d", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %d_%d_%d_%d_%d_%d", 0x515, code,
                 (int)det[1], (int)det[2], (int)det[0], (int)det[3], (int)det[4], (int)det[5]);
         break;
     case 0x210:
-        sprintf(body, "%08X_%08X %08X_%08X_%08X_%08X_%08X", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%08X_%08X_%08X_%08X", 0x515, code,
                 det[1], det[0], det[2], det[4], det[3]);
         break;
     case 0x211:
-        sprintf(body, "%08X_%08X %08X_%08X", 0x515, code, det[0], det[1]);
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%08X", 0x515, code, det[0], det[1]);
         break;
     case 0x214:
-        sprintf(body, "%08X_%08X %08X_%d_%08X %08x_%d_%08X", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%d_%08X %08x_%d_%08X", 0x515, code,
                 det[0], (int)det[1], det[2], det[3], (int)det[4], det[5]);
         break;
     case 0x215:
     case 0x216:
-        sprintf(body, "%08X_%08X %d_%08X %08X.%08X.%08X.%08X.%08X %08X.%08X.%08X.%08X.%08X %08X.%08X.%08X.%08X.%08X",
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %d_%08X %08X.%08X.%08X.%08X.%08X %08X.%08X.%08X.%08X.%08X %08X.%08X.%08X.%08X.%08X",
                 0x515, code, (int)det[0], det[16], det[1], det[2], det[3], det[4], det[5],
                 det[6], det[7], det[8], det[9], det[10], det[11], det[12], det[13], det[14], det[15]);
         break;
     case 0x217:
     case 0x221:
     case 0x222:
-        sprintf(body, "%08X_%08X %08X(%08X)_%08X %08X_%08X_%08X_%08X", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X(%08X)_%08X %08X_%08X_%08X_%08X", 0x515, code,
                 det[0], det[1], det[2], det[5], det[6], det[7], det[4]);
         break;
     case 0x218:
-        sprintf(body, "%08X_%08X %08X_%08X %08X.%08X.%08X.%08X %08X.%08X.%08X.%08X", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%08X %08X.%08X.%08X.%08X %08X.%08X.%08X.%08X", 0x515, code,
                 det[0], det[1], det[4], det[5], det[6], det[3], det[9], det[10], det[11], det[8]);
         break;
     case 0x219:
-        sprintf(body, "%08X_%08X %08X_%d %08X.%08X.%08X", 0x515, code,
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X %08X_%d %08X.%08X.%08X", 0x515, code,
                 det[0], (int)det[1], det[2], det[3], det[4]);
         break;
     default:
-        sprintf(body, "%08X_%08X", 0x515, code);
+        _snprintf_s(body, sizeof(body), _TRUNCATE, "%08X_%08X", 0x515, code);
         break;
     }
-    strcat(header, body);
+    strcat_s(header, sizeof(header), body);
     if (((g_dwModuleFlags & 0x100) != 0) && (outBuf != NULL))
-        strcpy(outBuf, header);
+        strcpy_s(outBuf, 1024, header);  // caller buffer contract: 1024
     if ((g_dwModuleFlags & 0x200) != 0)
         EnqueueLog(header);
     return 0;

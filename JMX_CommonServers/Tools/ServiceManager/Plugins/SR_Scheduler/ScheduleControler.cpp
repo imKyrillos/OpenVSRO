@@ -193,7 +193,7 @@ void CScheduleControler::FillTypeCombo()
     memset(szText, 0, sizeof(szText));
     for (int nType = 1; nType <= SH_TYPE_COUNT; ++nType)
     {
-        Schedule_FormatTypeName(nType, szText);
+        Schedule_FormatTypeName(nType, szText, sizeof(szText));
         ComboBox_AddStringFmtWithData(m_hType, nType, szText);
     }
     SendMessageA(m_hType, CB_SETCURSEL, 0, 0);
@@ -209,12 +209,12 @@ void CScheduleControler::FillDurationCombos()
     memset(szText, 0, sizeof(szText));
     for (int nHour = 0; nHour <= 24; ++nHour)
     {
-        sprintf(szText, "%02d", nHour);
+        _snprintf_s(szText, sizeof(szText), _TRUNCATE, "%02d", nHour);
         ComboBox_AddStringFmtWithData(m_hDurationHour, nHour, szText);
     }
     for (int n = 0; n <= 60; ++n)
     {
-        sprintf(szText, "%02d", n);
+        _snprintf_s(szText, sizeof(szText), _TRUNCATE, "%02d", n);
         ComboBox_AddStringFmtWithData(m_hDurationMin, n, szText);
         ComboBox_AddStringFmtWithData(m_hDurationSec, n, szText);
     }
@@ -517,7 +517,7 @@ void CScheduleControler::OnScheduleInitAck(CMsg* /*pMsg*/, CMassiveMsg* pMassive
         pMassive->Read(&dwDefineIdx, 4);
         pMassive->Read(szName, sizeof(szName));
         pMassive->Read(szDesc, sizeof(szDesc));
-        sprintf(szIdx, "%d", dwDefineIdx);
+        _snprintf_s(szIdx, sizeof(szIdx), _TRUNCATE, "%d", dwDefineIdx);
         int nItem = (int)ListView_AppendItemText(m_hDefineList, "", 0);
         // The texts go through "%s" (the binary passes them as the format).
         ListView_SetItemTextF(m_hDefineList, nItem, SC_DEFINE_COLUMN_IDX, "%s", szIdx);
@@ -567,8 +567,8 @@ void CScheduleControler::OnScheduleDefineAck(CMsg* /*pMsg*/, CMassiveMsg* pMassi
         pMassive->Read(&row.nRepeatLength, 4);
         pMassive->Read(row.szName, sizeof(row.szName));
         pMassive->Read(row.szParam, sizeof(row.szParam));
-        sprintf(szIdx, "%d", row.dwScheduleIdx);
-        row.Describe(szType);
+        _snprintf_s(szIdx, sizeof(szIdx), _TRUNCATE, "%d", row.dwScheduleIdx);
+        row.Describe(szType, sizeof(szType));
         int nItem = (int)ListView_AppendItemText(m_hScheduleList, "", 0);
         // The texts go through "%s" (the binary passes them as the format).
         ListView_SetItemTextF(m_hScheduleList, nItem, SC_SCHEDULE_COLUMN_IDX, "%s", szIdx);

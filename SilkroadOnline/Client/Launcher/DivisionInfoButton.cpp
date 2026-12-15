@@ -122,9 +122,9 @@ void CDivisionInfoButton::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
     ref = GetRefRect(REF_DIVISION_PING);
     char szPing[64];
     if (m_pStatus->fPing >= PING_NO_ANSWER)
-        sprintf(szPing, "N/A");
+        _snprintf_s(szPing, sizeof(szPing), _TRUNCATE, "N/A");
     else
-        sprintf(szPing, "%d ms", (int)m_pStatus->fPing);
+        _snprintf_s(szPing, sizeof(szPing), _TRUNCATE, "%d ms", (int)m_pStatus->fPing);
     rc.left = ref.nX;
     rc.top = m_rcClient.top;
     rc.right = ref.nWidth;

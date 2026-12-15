@@ -43,7 +43,7 @@ static void ReportError(PFN_FM_CALLBACK pfnCallback, HWND hWnd, const char* pszT
 static void AddTrailingBackslash(char* pszPath)
 {
     if (pszPath[strlen(pszPath) - 1] != '\\')
-        strcat(pszPath, "\\");
+        strcat_s(pszPath, MAX_PATH, "\\");
 }
 
 // The original reports a failed Open on the debug output and keeps the name as the caption of
@@ -53,7 +53,7 @@ static void ReportOpenFailure(const char* pszDebugName, const char* pszName)
     char szDebug[512];
     wsprintfA(szDebug, "FM File(%s)\n", pszDebugName);
     OutputDebugStringA(szDebug);
-    strcpy(g_szLastName, pszName);
+    strcpy_s(g_szLastName, sizeof(g_szLastName), pszName);
 }
 
 // 0x1000F842
@@ -163,8 +163,8 @@ BOOL CWFileManager::OpenArchive(CJArchiveFm* pArchive, const char* pszName, DWOR
 HANDLE CWFileManager::Open(const char* pszName, DWORD dwAccess, DWORD dwSize)
 {
     char szFileName[CW_PATH_BUFFER_SIZE];
-    strcpy(szFileName, m_szCwd);
-    strcat(szFileName, pszName);
+    strcpy_s(szFileName, sizeof(szFileName), m_szCwd);
+    strcat_s(szFileName, sizeof(szFileName), pszName);
 
     if (m_bLowerCase)
     {
@@ -208,7 +208,7 @@ HANDLE CWFileManager::Open(const char* pszName, DWORD dwAccess, DWORD dwSize)
         if (m_missingFiles.find(std::string(pszName)) == m_missingFiles.end())
         {
             m_missingFiles.insert(std::string(pszName));
-            strcpy(g_szLastName, pszName);
+            strcpy_s(g_szLastName, sizeof(g_szLastName), pszName);
             char szDebug[512];
             wsprintfA(szDebug, "FM File(%s)\n", pszName);
             OutputDebugStringA(szDebug);
@@ -227,7 +227,7 @@ HANDLE CWFileManager::Open(const char* pszName, DWORD dwAccess, DWORD dwSize)
     SOpenFileW& file = m_openFiles[nId];
     file.hFile = hFile;
     // The name below the root (m_szCwd starts with m_szRoot).
-    strcpy(file.szName, szFileName + strlen(m_szRoot));
+    strcpy_s(file.szName, sizeof(file.szName), szFileName + strlen(m_szRoot));
     ++m_pInfo->nOpenFiles;
     return IntToPtr(nId);
 }
@@ -388,22 +388,22 @@ BOOL CWFileManager::SetCurrentDirectory(const char* pszName)
 // 0x1000BFE7
 DWORD CWFileManager::GetCurrentDirectory(DWORD cchOut, char* pszOut)
 {
-    strcpy(pszOut, m_szCwd);
+    strcpy_s(pszOut, MAX_PATH, m_szCwd);
     return (DWORD)strlen(pszOut);
 }
 
 // 0x1000C010
 BOOL CWFileManager::SetRootDirectory(const char* pszPath)
 {
-    strcpy(m_szRoot, pszPath);
-    strcpy(m_szCwd, pszPath);
+    strcpy_s(m_szRoot, sizeof(m_szRoot), pszPath);
+    strcpy_s(m_szCwd, sizeof(m_szCwd), pszPath);
     return TRUE;
 }
 
 // 0x1000C041
 BOOL CWFileManager::GetRootDirectory(char* pszOut)
 {
-    strcpy(pszOut, m_szRoot);
+    strcpy_s(pszOut, MAX_PATH, m_szRoot);
     return TRUE;
 }
 
@@ -477,7 +477,7 @@ BOOL CWFileManager::GetFileName(HANDLE hFile, char* pszOut, DWORD cchOut)
     const char* pszName = it->second.szName;
     if (strlen(pszName) >= cchOut)
         return FALSE;
-    strcpy(pszOut, pszName);
+    strcpy_s(pszOut, MAX_PATH, pszName);
     return TRUE;
 }
 
@@ -581,8 +581,8 @@ BOOL CWFileManager::ExportFile(const char* pszSrcDir, const char* pszDstDir,
 int CWFileManager::Access(const char* pszName, int nMode)
 {
     char szFileName[CW_PATH_BUFFER_SIZE];
-    strcpy(szFileName, m_szCwd);
-    strcat(szFileName, pszName);
+    strcpy_s(szFileName, sizeof(szFileName), m_szCwd);
+    strcat_s(szFileName, sizeof(szFileName), pszName);
     return _access(szFileName, nMode);
 }
 
@@ -628,8 +628,8 @@ BOOL CWFileManager::CreateParentDirectories(const char* pszFile)
     if (nSlash != std::string::npos)
         strPath = strPath.substr(0, nSlash);
 
-    strcpy(szTokens, strPath.c_str());
-    strcpy(szDirPath, strPath.c_str());
+    strcpy_s(szTokens, sizeof(szTokens), strPath.c_str());
+    strcpy_s(szDirPath, sizeof(szDirPath), strPath.c_str());
     strPath.clear();
 
     const char szDelimiter[] = "\\";

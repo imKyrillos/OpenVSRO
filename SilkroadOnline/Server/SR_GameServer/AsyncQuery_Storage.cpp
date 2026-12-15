@@ -8,6 +8,20 @@
 #include "ServerCommon/RefDataShop.h"
 #include "ServerCommon/ShardDB.h"
 #include "SR_GameServer/AsyncQuery_CharDataLoader.h"
+static std::string EscapeSqlQuotesLocal(const char* psz)
+{
+    std::string strOut;
+    if (!psz)
+        return strOut;
+    for (const char* p = psz; *p; ++p)
+    {
+        if (*p == '\'')
+            strOut += '\'';
+        strOut += *p;
+    }
+    return strOut;
+}
+
 #include "SR_GameServer/InstanceItem.h"
 #include "SR_GameServer/GItem.h"
 #include "SR_GameServer/GObjExtern.h"
@@ -899,7 +913,7 @@ BOOL AQ_StorageUpdater::BuildAddItem(DWORD dwCharID, CGObjPC* pPC, CGStorage* pS
                 hr = StringCchPrintfA(szSql, STORAGE_SQL_SIZE,
                                       "{CALL _STRG_ADD_SPECIALTY (?, ?, %d,%d,%d,%d,%d, '%s')}",
                                       m_Update.m_byOperation, dwCharID, m_Update.m_bySlot,
-                                      dwRefID, nData, pszCreater);
+                                      dwRefID, nData, EscapeSqlQuotesLocal(pszCreater).c_str());
             }
             else if (pItem->IsAlchemyStone())
             {
@@ -1223,7 +1237,7 @@ BOOL AQ_StorageUpdater::BuildRestoreSoldItem(CGObjPC* pPC, CGStorage* pStorage, 
                                       "{CALL _STRG_RESTORE_SOLDITEM_SPECIALTY (?, ?, "
                                       "%d,%d,%d,%d,%d,%I64d, '%s')}",
                                       m_Update.m_byOperation, dwCharID, m_Update.m_bySlot,
-                                      dwRefID, nData, nGold, pszCreater);
+                                      dwRefID, nData, nGold, EscapeSqlQuotesLocal(pszCreater).c_str());
             }
             else if (pItem->IsAlchemyStone())
             {
@@ -2108,7 +2122,7 @@ BOOL AQ_StorageUpdaterForPacakageItem::Init(STORAGE_UPDATE* pUpdate)
                                   "(%d,%d,%d,%d,%d,%d,%I64d,%d,%d,%d,%d,'%s')}",
                                   m_Update.m_byOperation, dwOwnerCharID, dwMask, wStock, dwValue,
                                   (short)m_Update.m_wCount, nGold, (int)price.aCost[1],
-                                  (int)price.aCost[2], (int)nSilk, (int)price.aCost[4], pszName);
+                                  (int)price.aCost[2], (int)nSilk, (int)price.aCost[4], EscapeSqlQuotesLocal(pszName).c_str());
         }
         else
         {
@@ -2118,7 +2132,7 @@ BOOL AQ_StorageUpdaterForPacakageItem::Init(STORAGE_UPDATE* pUpdate)
                                   "(%d,%d,%d,%d,%d,%I64d,%d,%d,%d,%d,'%s')}",
                                   m_Update.m_byOperation, dwOwnerCharID, dwMask, dwValue,
                                   (short)m_Update.m_wCount, nGold, (int)price.aCost[1],
-                                  (int)price.aCost[2], (int)nSilk, (int)price.aCost[4], pszName);
+                                  (int)price.aCost[2], (int)nSilk, (int)price.aCost[4], EscapeSqlQuotesLocal(pszName).c_str());
         }
         if (hr)
         {
@@ -2249,7 +2263,7 @@ bool AQ_StorageUpdaterForPacakageItem::Execute()
     query.m_nSession = 0;
     query.m_bNoRow = 1;
     // The statement is used as the format of the query.
-    if (query.ExecuteFormat(m_strQuery.c_str()) < 0)
+    if (query.ExecuteFormat("%s", m_strQuery.c_str()) < 0)
     {
         LogPrintf(0x2000000, "_STRG_ADD_PACKAGEITEM Failed (%d)", 2940);
         return false;

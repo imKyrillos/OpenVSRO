@@ -1,4 +1,5 @@
 #include "SR_ShardManager/AdminQueryJobs.h"
+#include "SR_ShardManager/AQDBLoaders.h"
 
 #include <strsafe.h>
 
@@ -301,12 +302,13 @@ BOOL AQ_CharDataEditor2::Init(const std::string& strNewName, CMsg* pMsg, DWORD d
     if (m_byType == AQ_RENAME_CHAR)
     {
         StringCchPrintfA(szQuery, 0xC00, "{?=CALL _RenameCharNameByID (%d,'%s')}", m_dwCharID,
-                         m_strNewName.c_str());
+                         AQ_EscapeSqlQuotes(m_strNewName).c_str());
     }
     else if (m_byType == AQ_RENAME_GUILD)
     {
         StringCchPrintfA(szQuery, 0xC00, "{?=CALL _RenameGuildName ('%s','%s')}",
-                         m_strOldName.c_str(), m_strNewName.c_str());
+                         AQ_EscapeSqlQuotes(m_strOldName).c_str(),
+                         AQ_EscapeSqlQuotes(m_strNewName).c_str());
     }
     else
     {

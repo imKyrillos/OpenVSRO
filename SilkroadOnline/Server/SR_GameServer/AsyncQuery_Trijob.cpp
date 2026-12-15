@@ -1,6 +1,20 @@
 #include "SR_GameServer/AsyncQuery_Trijob.h"
 
 #include "BSLib/DB/Database.h"
+static std::string EscapeSqlQuotesLocal(const char* psz)
+{
+    std::string strOut;
+    if (!psz)
+        return strOut;
+    for (const char* p = psz; *p; ++p)
+    {
+        if (*p == '\'')
+            strOut += '\'';
+        strOut += *p;
+    }
+    return strOut;
+}
+
 #include "ServerCommon/InstanceRecords.h"
 #include "ServerCommon/ShardDB.h"
 #include "SR_GameServer/AsyncQuery_CharDataLoader.h"
@@ -155,7 +169,7 @@ BOOL AQ_Trijob::BuildCanAssignNickName(std::string* pstrQuery, const char* pszNa
         char szQuery[TRIJOB_SQL_SIZE];
         memset(szQuery, 0, sizeof(szQuery));
         if (StringCchPrintfA(szQuery, sizeof(szQuery), "{?=CALL _CanAssignThisNickName ('%s')}",
-                             pszName) == S_OK)
+                             EscapeSqlQuotesLocal(pszName).c_str()) == S_OK)
             return Trijob_Assign(pstrQuery, szQuery);
     }
     BSAssertFail();
@@ -170,7 +184,7 @@ BOOL AQ_Trijob::BuildAssignNickName(CDBRecord* pTrijob, std::string* pstrQuery,
         char szQuery[TRIJOB_SQL_SIZE];
         memset(szQuery, 0, sizeof(szQuery));
         if (StringCchPrintfA(szQuery, sizeof(szQuery), "{?=CALL _AssignNickName (%d, '%s')}",
-                             Trijob_GetCharID(pTrijob), pszName) == S_OK)
+                             Trijob_GetCharID(pTrijob), EscapeSqlQuotesLocal(pszName).c_str()) == S_OK)
             return Trijob_Assign(pstrQuery, szQuery);
     }
     BSAssertFail();

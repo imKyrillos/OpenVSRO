@@ -37,8 +37,8 @@ __declspec(dllexport) int __stdcall VDDLL_GetFileExtList(unsigned int index, cha
         return 1;
     if (extSize <= (unsigned int)strlen(g_aVerDataExtTable[index].pszExt))
         return 1;
-    strcpy(descBuf, g_aVerDataExtTable[index].pszDescription);
-    strcpy(extBuf, g_aVerDataExtTable[index].pszExt);
+    strcpy_s(descBuf, descSize, g_aVerDataExtTable[index].pszDescription);
+    strcpy_s(extBuf, extSize, g_aVerDataExtTable[index].pszExt);
     *versionOut = g_aVerDataExtTable[index].nVersion;
     return 0;
 }
@@ -60,7 +60,7 @@ __declspec(dllexport) int __stdcall VDDLL_GetFileExtVersion(const char* ext, cha
         return 1;
     if (descSize <= (unsigned int)strlen(g_aVerDataExtTable[i].pszDescription))
         return 1;
-    strcpy(descBuf, g_aVerDataExtTable[i].pszDescription);
+    strcpy_s(descBuf, descSize, g_aVerDataExtTable[i].pszDescription);
     *versionOut = g_aVerDataExtTable[i].nVersion;
     return 0;
 }
@@ -113,7 +113,7 @@ __declspec(dllexport) int __stdcall VDDLL_GetPakName(unsigned int index, char* b
     {
         if (size <= (unsigned int)strlen(g_aszVerDataPakNames[index]))
             return 1;
-        strcpy(buf, g_aszVerDataPakNames[index]);
+        strcpy_s(buf, size, g_aszVerDataPakNames[index]);
     }
     return 0;
 }

@@ -67,6 +67,12 @@ BOOL CAgreement::OnInitDialog()
 // The text is UTF-16; a leading byte order mark is skipped.
 char* CAgreement::ConvertUnicodeText(const BYTE* pData, int nSize, int* pnLength)
 {
+    if (!pData || !pnLength || nSize < 0 || nSize > 16 * 1024 * 1024)
+    {
+        if (pnLength)
+            *pnLength = 0;
+        return (char*)operator new(1);
+    }
     int nChars = nSize / 2;
     LPCWSTR pwszText = (LPCWSTR)pData;
     if (nChars > 0 && pwszText[0] == 0xFEFF)
@@ -94,13 +100,25 @@ BOOL CAgreement::LoadAgreement()
     if (hFile != INVALID_HANDLE_VALUE)
     {
         DWORD dwSize = theApp.m_pMediaPk2->GetFileSize(hFile, NULL);
-        BYTE* pData = (BYTE*)operator new(dwSize);
-        DWORD dwRead;
+        if (dwSize > 16 * 1024 * 1024)
+        {
+            theApp.m_pMediaPk2->Close(hFile);
+            theApp.ReleaseMediaPk2();
+            return FALSE;
+        }
+        BYTE* pData = (BYTE*)operator new(dwSize ? dwSize : 1);
+        DWORD dwRead = 0;
         theApp.m_pMediaPk2->Read(hFile, pData, dwSize, &dwRead);
         theApp.m_pMediaPk2->Close(hFile);
+        if (dwRead != dwSize)
+        {
+            operator delete(pData);
+            theApp.ReleaseMediaPk2();
+            return FALSE;
+        }
 
         int nLength = 0;
-        char* pszText = ConvertUnicodeText(pData, dwSize, &nLength);
+        char* pszText = ConvertUnicodeText(pData, (int)dwSize, &nLength);
         m_strText = pszText;
         operator delete(pData);
         operator delete(pszText);

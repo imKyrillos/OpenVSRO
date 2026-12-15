@@ -8,7 +8,9 @@
 // 0x1001268D
 void ParseFindPattern(const char* pszPattern, SFindPattern* pOut)
 {
-    strcpy(pOut->szFull, pszPattern);
+    if (!pszPattern || !pOut)
+        return;
+    strcpy_s(pOut->szFull, sizeof(pOut->szFull), pszPattern);
     pOut->bAnyName = 0;
     pOut->bAnyExt = 0;
 
@@ -31,13 +33,14 @@ void ParseFindPattern(const char* pszPattern, SFindPattern* pOut)
 
     if (nDot >= 0)
     {
-        memcpy(pOut->szName, pszPattern, nDot);
-        pOut->szName[nDot] = 0;
-        strcpy(pOut->szExt, pszPattern + nDot + 1);
+        const int nCopy = nDot < (int)sizeof(pOut->szName) - 1 ? nDot : (int)sizeof(pOut->szName) - 1;
+        memcpy(pOut->szName, pszPattern, nCopy);
+        pOut->szName[nCopy] = 0;
+        strcpy_s(pOut->szExt, sizeof(pOut->szExt), pszPattern + nDot + 1);
     }
     else
     {
-        strcpy(pOut->szName, pszPattern);
+        strcpy_s(pOut->szName, sizeof(pOut->szName), pszPattern);
         pOut->szExt[0] = 0;
     }
 
@@ -65,11 +68,13 @@ bool SplitFullPath(const char* pszFull, char* pszDir, char* pszFile)
     char szDir[256];
     char szFileName[256];
     char szExt[256];
-    _splitpath(pszFull, szDrive, szDir, szFileName, szExt);
-    if (pszDir)
-        _makepath(pszDir, szDrive, szDir, "", "");
-    if (pszFile)
-        _makepath(pszFile, "", "", szFileName, szExt);
+    if (_splitpath_s(pszFull, szDrive, sizeof(szDrive), szDir, sizeof(szDir), szFileName,
+                     sizeof(szFileName), szExt, sizeof(szExt)) != 0)
+        return false;
+    if (pszDir && _makepath_s(pszDir, MAX_PATH, szDrive, szDir, "", "") != 0)
+        return false;
+    if (pszFile && _makepath_s(pszFile, MAX_PATH, "", "", szFileName, szExt) != 0)
+        return false;
     return true;
 }
 

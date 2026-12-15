@@ -94,7 +94,7 @@ struct SH_SCHEDULE_ROW
     // 0x10001710: the text of the schedule (validity, rule, daily start and end, minutes) into
     // pszBuffer, also returned as a string. The end of the daily period is today's start time
     // plus the duration.
-    std::string Describe(char* pszBuffer) const;
+    std::string Describe(char* pszBuffer, size_t cbBuffer) const;
     // 0x10001FA0: clears the times of the validity dates (for SH_TYPE_ONCE_DATE sets them from
     // the start time and the duration) and checks the fields the type uses; logs the first
     // wrong one. 1 when the schedule can be sent.
@@ -112,7 +112,7 @@ C_ASSERT(sizeof(SH_SCHEDULE_ROW) == 0x913);
 
 // 0x100015E0: "%02d - %s" of the type and its description into pszOut (types 1..10; pszOut
 // is left as it is for another type).
-char* Schedule_FormatTypeName(int nType, char* pszOut);
+char* Schedule_FormatTypeName(int nType, char* pszOut, size_t cbOut);
 
 // 0x10001CA0: "Sunday" .. "Saturday" for 1..7, an empty text for another value (the binary
 // returns (const char*)(n - 1)).

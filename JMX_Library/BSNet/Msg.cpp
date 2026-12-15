@@ -95,8 +95,11 @@ void CMsg::SetPayloadSize(WORD wSize)
 
 BYTE* CMsg::PtrAt(int nOffset)
 {
-    if (nOffset >= m_nCapacity)
+    if (nOffset < 0 || nOffset >= m_nCapacity)
+    {
         BSAssertFail();
+        throw 0;  // BSAssertFail is a no-op in release builds; never hand out an OOB pointer.
+    }
     return m_pData + nOffset;
 }
 

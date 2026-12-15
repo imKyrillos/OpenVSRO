@@ -24,7 +24,7 @@ void CMStream::Clear()
     {
         char szMessage[1024];
         // "Read less than the allocated memory size? MSGSIZE[%d] READ[%d]"
-        sprintf(szMessage,
+        _snprintf_s(szMessage, sizeof(szMessage), _TRUNCATE,
                 "\xC7\xD2\xB4\xE7\xB5\xC8 \xB8\xDE\xB8\xF0\xB8\xAE \xBB\xE7\xC0\xCC\xC1\xEE"
                 "\xBA\xB8\xB4\xD9 \xB4\xFA \xC0\xD0\xBE\xEE\x9BX? MSGSIZE[%d] READ[%d]",
                 m_dwLimit, m_dwRead);

@@ -216,7 +216,7 @@ BOOL CPFileManager::CreateDirectory(const char* pszName)
     obj.ftModify = ftNow;
     obj.byType = PACK_OBJ_DIRECTORY;
     const unsigned __int64 qwBlockPos = AllocateSpace(PACK_DIR_BLOCK_SIZE);
-    strcpy(obj.szName, pszName);
+    strcpy_s(obj.szName, sizeof(obj.szName), pszName);
     m_qwIoPos = qwEntryPos;
     obj.qwPos = qwBlockPos;
     (this->*m_pfnWriteObj)(&obj);
@@ -224,10 +224,10 @@ BOOL CPFileManager::CreateDirectory(const char* pszName)
     // The new block: ".", ".." and 18 empty entries.
     obj.qwNextChain = 0;
     m_qwIoPos = qwBlockPos;
-    strcpy(obj.szName, ".");
+    strcpy_s(obj.szName, sizeof(obj.szName), ".");
     obj.qwPos = qwBlockPos;
     (this->*m_pfnWriteObj)(&obj);
-    strcpy(obj.szName, "..");
+    strcpy_s(obj.szName, sizeof(obj.szName), "..");
     obj.qwPos = m_qwCurDirPos;
     (this->*m_pfnWriteObj)(&obj);
     memset(&obj, 0, sizeof(obj));
@@ -369,10 +369,10 @@ DWORD CPFileManager::GetCurrentDirectory(DWORD cchOut, char* pszOut)
         {
             if (findData.byType == PACK_OBJ_DIRECTORY && findData.qwDataPos == qwChildPos)
             {
-                strcpy(szTemp, findData.szName);
-                strcat(szTemp, "\\");
-                strcat(szTemp, szPath);
-                strcpy(szPath, szTemp);
+                strcpy_s(szTemp, sizeof(szTemp), findData.szName);
+                strcat_s(szTemp, sizeof(szTemp), "\\");
+                strcat_s(szTemp, sizeof(szTemp), szPath);
+                strcpy_s(szPath, sizeof(szPath), szTemp);
                 break;
             }
             FindNextFile(&findHandle, &findData);
@@ -380,9 +380,9 @@ DWORD CPFileManager::GetCurrentDirectory(DWORD cchOut, char* pszOut)
         FindClose(&findHandle);
     }
 
-    strcpy(szTemp, "Z:\\");
-    strcat(szTemp, szPath);
-    strcpy(szPath, szTemp);
+    strcpy_s(szTemp, sizeof(szTemp), "Z:\\");
+    strcat_s(szTemp, sizeof(szTemp), szPath);
+    strcpy_s(szPath, sizeof(szPath), szTemp);
 
     DWORD cchPath = 0;
     if (strlen(szPath) >= cchOut)
@@ -392,7 +392,7 @@ DWORD CPFileManager::GetCurrentDirectory(DWORD cchOut, char* pszOut)
     }
     else
     {
-        strcpy(pszOut, szPath);
+        strcpy_s(pszOut, MAX_PATH, szPath);
         cchPath = (DWORD)strlen(szPath);
     }
     m_qwCurDirPos = qwSavedPos;
@@ -420,10 +420,10 @@ DWORD CPFileManager::GetDirectoryPath(DWORD cchOut, char* pszOut)
             {
                 if (findData.byType == PACK_OBJ_DIRECTORY && findData.qwDataPos == qwChildPos)
                 {
-                    strcpy(szTemp, findData.szName);
-                    strcat(szTemp, "\\");
-                    strcat(szTemp, szPath);
-                    strcpy(szPath, szTemp);
+                    strcpy_s(szTemp, sizeof(szTemp), findData.szName);
+                    strcat_s(szTemp, sizeof(szTemp), "\\");
+                    strcat_s(szTemp, sizeof(szTemp), szPath);
+                    strcpy_s(szPath, sizeof(szPath), szTemp);
                     break;
                 }
                 FindNextFile(&findHandle, &findData);
@@ -443,7 +443,7 @@ DWORD CPFileManager::GetDirectoryPath(DWORD cchOut, char* pszOut)
     }
     else
     {
-        strcpy(pszOut, szPath);
+        strcpy_s(pszOut, MAX_PATH, szPath);
         cchPath = (DWORD)strlen(szPath);
     }
     m_qwCurDirPos = qwSavedPos;
@@ -517,14 +517,14 @@ BOOL CPFileManager::MakeDirectoryPath(const char* pszPath)
 // 0x1000484C
 BOOL CPFileManager::SetRootDirectory(const char* pszPath)
 {
-    strcpy(m_szRootDir, pszPath);
+    strcpy_s(m_szRootDir, sizeof(m_szRootDir), pszPath);
     return TRUE;
 }
 
 // 0x10004868
 BOOL CPFileManager::GetRootDirectory(char* pszOut)
 {
-    strcpy(pszOut, m_szRootDir);
+    strcpy_s(pszOut, MAX_PATH, m_szRootDir);
     return TRUE;
 }
 
@@ -537,7 +537,7 @@ FM_FIND_HANDLE* CPFileManager::FindFirstFile(FM_FIND_HANDLE* pHandle, const char
     pHandle->qwDirPos = m_qwCurDirPos;
     pHandle->qwBlockStart = m_qwCurDirPos;
     pHandle->qwCursor = m_qwCurDirPos;
-    strcpy(pHandle->szPattern, pszPattern);
+    strcpy_s(pHandle->szPattern, sizeof(pHandle->szPattern), pszPattern);
     ParseFindPattern(pHandle->szPattern, &pHandle->pattern);
     FindNextFile(pHandle, pData);
     return pHandle;
@@ -552,7 +552,7 @@ FM_FIND_HANDLE* CPFileManager::InitFindHandle(FM_FIND_HANDLE* pHandle, const cha
     pHandle->qwDirPos = m_qwCurDirPos;
     pHandle->qwBlockStart = m_qwCurDirPos;
     pHandle->qwCursor = m_qwCurDirPos;
-    strcpy(pHandle->szPattern, pszPattern);
+    strcpy_s(pHandle->szPattern, sizeof(pHandle->szPattern), pszPattern);
     ParseFindPattern(pHandle->szPattern, &pHandle->pattern);
     FindNextFile(pHandle, pData);
     return pHandle;
@@ -591,7 +591,7 @@ BOOL CPFileManager::FindNextFile(FM_FIND_HANDLE* pHandle, FM_FIND_DATA* pData)
             pHandle->bFound = 1;
         if (pHandle->bFound)
         {
-            strcpy(pData->szName, obj.szName);
+            strcpy_s(pData->szName, sizeof(pData->szName), obj.szName);
             pData->dwSize = obj.dwSize;
             pData->ftCreate = obj.ftCreate;
             pData->ftModify = obj.ftModify;
@@ -726,7 +726,7 @@ BOOL CPFileManager::WriteNewHeader(const char* pszKey)
 {
     ResetIoPos();
     memset(&m_header, 0, sizeof(m_header));
-    strcpy(m_header.szSignature, "JoyMax File Manager!\n");
+    strcpy_s(m_header.szSignature, sizeof(m_header.szSignature), "JoyMax File Manager!\n");
     m_header.dwVersion = PACK_VERSION;
     if (pszKey && strlen(pszKey))
     {
@@ -754,7 +754,7 @@ BOOL CPFileManager::WriteNewHeader(const char* pszKey)
     obj.ftCreate = ftNow;
     obj.ftModify = ftNow;
     obj.byType = PACK_OBJ_DIRECTORY;
-    strcpy(obj.szName, ".");
+    strcpy_s(obj.szName, sizeof(obj.szName), ".");
     obj.qwPos = PACK_ROOT_DIR_POS;
     (this->*m_pfnWriteObj)(&obj);
     memset(&obj, 0, sizeof(obj));
@@ -1610,7 +1610,7 @@ BOOL CPFileManager::GetFileName(HANDLE hFile, char* pszOut, DWORD cchOut)
         CAutoSavePath savePath(&m_qwCurDirPos);
         m_qwCurDirPos = file.qwDirPos;
         GetDirectoryPath(cchOut, pszOut);
-        strcat(pszOut, obj.szName);
+        strcat_s(pszOut, MAX_PATH, obj.szName);
     }
     return TRUE;
 }
@@ -1736,7 +1736,7 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
             m_lockCache.find(strName);
         if (itLock == m_lockCache.end())
         {
-            strcpy(g_szLastName, strName.c_str());
+            strcpy_s(g_szLastName, sizeof(g_szLastName), strName.c_str());
             return INVALID_HANDLE_VALUE;
         }
 
@@ -1780,7 +1780,7 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
     {
         if (!findHandle.bFound)
         {
-            strcpy(g_szLastName, strName.c_str());
+            strcpy_s(g_szLastName, sizeof(g_szLastName), strName.c_str());
             return INVALID_HANDLE_VALUE;
         }
         int nId = NewFileId();
@@ -1838,7 +1838,7 @@ HANDLE CPFileManager::OpenFile(const std::string& strName, DWORD dwAccess, DWORD
     GetSystemTimeAsFileTime(&ftNow);
     obj.ftCreate = ftNow;
     obj.ftModify = ftNow;
-    strcpy(obj.szName, szFile);
+    strcpy_s(obj.szName, sizeof(obj.szName), szFile);
     obj.byType = PACK_OBJ_FILE;
     obj.qwPos = AllocateSpace(dwSize);
     m_qwIoPos = qwEntryPos;
@@ -1937,21 +1937,21 @@ BOOL CPFileManager::ImportDirectory(const char* pszSrcDir, const char* pszDstDir
     const bool bContentsOnly = (strcmp(pszName, "*.*") == 0);
 
     char szSrcPath[MAX_PATH];
-    strcpy(szSrcPath, pszSrcDir);
+    strcpy_s(szSrcPath, sizeof(szSrcPath), pszSrcDir);
     if (!bContentsOnly)
     {
-        strcat(szSrcPath, pszName);
-        strcat(szSrcPath, "\\");
+        strcat_s(szSrcPath, sizeof(szSrcPath), pszName);
+        strcat_s(szSrcPath, sizeof(szSrcPath), "\\");
     }
     if (!::SetCurrentDirectoryA(szSrcPath))
         return FALSE;
 
     char szDstPath[MAX_PATH];
-    strcpy(szDstPath, pszDstDir);
+    strcpy_s(szDstPath, sizeof(szDstPath), pszDstDir);
     if (!bContentsOnly)
     {
-        strcat(szDstPath, pszName);
-        strcat(szDstPath, "\\");
+        strcat_s(szDstPath, sizeof(szDstPath), pszName);
+        strcat_s(szDstPath, sizeof(szDstPath), "\\");
     }
     if (!SetCurrentDirectory(pszDstDir))
         return FALSE;
@@ -2092,16 +2092,16 @@ BOOL CPFileManager::ExportDirectory(const char* pszSrcDir, const char* pszDstDir
                                     const char* pszName, BYTE bOverwrite)
 {
     char szSrcPath[MAX_PATH];
-    strcpy(szSrcPath, pszSrcDir);
-    strcat(szSrcPath, pszName);
-    strcat(szSrcPath, "\\");
+    strcpy_s(szSrcPath, sizeof(szSrcPath), pszSrcDir);
+    strcat_s(szSrcPath, sizeof(szSrcPath), pszName);
+    strcat_s(szSrcPath, sizeof(szSrcPath), "\\");
     if (!SetCurrentDirectory(szSrcPath))
         return FALSE;
 
     char szDstPath[MAX_PATH];
-    strcpy(szDstPath, pszDstDir);
-    strcat(szDstPath, pszName);
-    strcat(szDstPath, "\\");
+    strcpy_s(szDstPath, sizeof(szDstPath), pszDstDir);
+    strcat_s(szDstPath, sizeof(szDstPath), pszName);
+    strcat_s(szDstPath, sizeof(szDstPath), "\\");
 
     if (!::SetCurrentDirectoryA(pszDstDir))
         return FALSE;
@@ -2254,8 +2254,8 @@ void __cdecl CPFileManager::LockEnumCallback(int nEvent, FM_FIND_DATA* pData, vo
 
     case LOCK_ENUM_ENTER:
         ++s_nLockEnumDepth;
-        strcat(s_szLockEnumPath, pData->szName);
-        strcat(s_szLockEnumPath, "\\");
+        strcat_s(s_szLockEnumPath, sizeof(s_szLockEnumPath), pData->szName);
+        strcat_s(s_szLockEnumPath, sizeof(s_szLockEnumPath), "\\");
         break;
 
     case LOCK_ENUM_LEAVE:
@@ -2278,8 +2278,8 @@ void __cdecl CPFileManager::LockEnumCallback(int nEvent, FM_FIND_DATA* pData, vo
     case LOCK_ENUM_FILE:
         {
             char szFullPath[MAX_PATH];
-            strcpy(szFullPath, s_szLockEnumPath);
-            strcat(szFullPath, pData->szName);
+            strcpy_s(szFullPath, sizeof(szFullPath), s_szLockEnumPath);
+            strcat_s(szFullPath, sizeof(szFullPath), pData->szName);
             pLock->pManager->AddLockEntry(szFullPath, pData->qwEntryPos);
         }
         break;

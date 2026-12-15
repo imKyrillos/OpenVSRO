@@ -70,7 +70,7 @@ BOOL CBSClientApp::InitInstance()
     ConfigureCrashReport();                             // not in the original
     SetUnhandledExceptionFilter(LauncherCrashFilter);   // not in the original
     AfxEnableControlContainer();
-    srand((unsigned int)time(NULL));
+    srand((unsigned int)(time(NULL) ^ GetTickCount() ^ (GetCurrentProcessId() << 16) ^ GetCurrentThreadId()));
 
     WSADATA wsaData;
     int nError = WSAStartup(MAKEWORD(2, 2), &wsaData);
